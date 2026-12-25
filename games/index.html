@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="無心插柳柳橙汁｜線上桌遊與認知互動遊戲大廳，支援長者、兒童、團康的手機多人、平板對戰與單機投影模式。">
+<title>線上遊戲大廳｜無心插柳柳橙汁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FFFBF1;
+    --card: #FFFDF8;
+    --warm: #F2E8CF;
+    --ink: #3A2E2A;
+    --muted: #6B5B53;
+    --orange: #F08A3C;
+    --teal: #4E9C95;
+    --green: #6CBF84;
+    --yellow: #F2C14E;
+    --blue: #4F86C6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans TC", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  header {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 20px 24px;
+    box-shadow: 0 6px 0 rgba(58,46,42,.15);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 { margin: 0; font-size: 1.65rem; font-weight: 900; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; font-weight: 700; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 12px;
+    border: 2.5px solid var(--ink); background: var(--warm);
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem;
+    box-shadow: 0 3px 0 rgba(58,46,42,.16);
+    cursor: pointer;
+  }
+  .pill:hover { transform: translateY(-1px); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 18px; }
+  .filter-btn {
+    padding: 8px 16px; border-radius: 999px;
+    border: 2.5px solid var(--ink); background: var(--card);
+    color: var(--ink); font-weight: 700; font-size: .9rem; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--yellow); box-shadow: 0 3px 0 rgba(58,46,42,.18); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 6px 0 rgba(58,46,42,.15);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .card-head { display: flex; align-items: center; gap: 14px; }
+  .badge-icon {
+    width: 54px; height: 54px; border-radius: 16px;
+    border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-weight: 900; font-size: 1.25rem;
+    box-shadow: 0 3px 0 rgba(58,46,42,.16);
+  }
+  .card h2 { margin: 0; font-size: 1.25rem; font-weight: 900; }
+  .subtitle { margin: 2px 0 0; font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: .78rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 8px;
+    background: var(--warm); border: 1.5px solid var(--ink);
+  }
+  .desc { margin: 0; font-size: .93rem; color: var(--ink); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 12px; border-radius: 12px;
+    border: 2.5px solid var(--ink); font-weight: 800; font-size: .88rem;
+    text-decoration: none; color: var(--ink); background: var(--warm);
+    box-shadow: 0 3px 0 rgba(58,46,42,.16); cursor: pointer;
+    text-align: center;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--orange); }
+  .btn.teal { background: var(--teal); color: #fff; }
+  .btn.green { background: var(--green); }
+  .btn.full { grid-column: 1 / -1; }
+  dialog {
+    border: 3px solid var(--ink); border-radius: 22px; padding: 24px;
+    background: var(--paper); text-align: center; max-width: 360px; width: 90vw;
+  }
+  dialog::backdrop { background: rgba(58,46,42,.65); }
+  dialog img { width: 240px; height: 240px; background: #fff; padding: 8px; border-radius: 14px; border: 2px solid var(--ink); }
+  dialog code { display: block; margin-top: 10px; font-size: .78rem; word-break: break-all; color: var(--muted); }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: .85rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>線上遊戲大廳</h1>
+      <p>無心插柳柳橙汁｜團體活動、治療室與親子共玩網頁桌遊入口</p>
+    </div>
+    <div class="nav-links">
+      <a class="pill" href="../">回個人首頁</a>
+      <a class="pill" href="https://ot-classroom.vercel.app/" target="_blank" rel="noopener noreferrer">OT 互動課堂</a>
+    </div>
+  </header>
+
+  <div class="filters" id="filters"></div>
+  <section class="grid" id="game-grid"></section>
+
+  <footer>
+    所有多人連線遊戲均已啟用 Firebase 匿名登入與主控端綁定機制，支援跨裝置即時同步。
+  </footer>
+</div>
+
+<dialog id="qr-dialog">
+  <h3 id="qr-title" style="margin:0 0 12px;font-weight:900;"></h3>
+  <img id="qr-img" alt="玩家端加入 QR Code">
+  <code id="qr-url"></code>
+  <p style="margin:12px 0 0;"><button class="pill" id="qr-close">關閉</button></p>
+</dialog>
+
+<script>
+const GAMES = [
+  {
+    id: "spot-the-difference",
+    name: "找不同大挑戰",
+    subtitle: "瞬間記憶與視覺區辨（31 組原創卡圖）",
+    color: "#4E9C95",
+    code: "找",
+    audiences: ["elder", "child", "group"],
+    tags: ["長者適配", "兒童", "手機多人", "單機投影"],
+    desc: "記住翻開的圖卡，蓋牌後只有一張會偷改細節，限時內找出變化的那一張。支援單機分隊與手機多人即時競賽。",
+    base: "https://kukocliao.github.io/spot-the-difference/",
+    modes: [
+      { label: "單機／分隊首頁", path: "index.html", cls: "primary" },
+      { label: "主控端（投影）", path: "host.html", cls: "teal" },
+      { label: "玩家端（手機）", path: "player.html", cls: "" },
+      { label: "玩法說明", path: "guide.html", cls: "" }
+    ],
+    playerPath: "player.html"
+  },
+  {
+    id: "speed-colors-game",
+    name: "著色快手 Speed Colors",
+    subtitle: "工作記憶與色彩空間對應（20 組色卡）",
+    color: "#F08A3C",
+    code: "色",
+    audiences: ["elder", "child", "group"],
+    tags: ["長者適配", "兒童", "手機多人", "單機練習"],
+    desc: "先記住 6 個區塊的配色，翻面後在倒數內將顏色塗回正確位置。支援鍵盤快速鍵、手機觸控與時間到自動交卷。",
+    base: "https://kukocliao.github.io/speed-colors-game/",
+    modes: [
+      { label: "單機練習首頁", path: "index.html", cls: "primary" },
+      { label: "主控端（投影）", path: "host.html", cls: "teal" },
+      { label: "玩家端（手機）", path: "player.html", cls: "" },
+      { label: "玩法說明", path: "guide.html", cls: "" }
+    ],
+    playerPath: "player.html"
+  },
+  {
+    id: "croc-outfit-game",
+    name: "穿搭數一數",
+    subtitle: "視覺點數與心算反應（摺耳貓／鱷魚）",
+    color: "#6CBF84",
+    code: "數",
+    audiences: ["elder", "child", "group"],
+    tags: ["長者不計時預設", "兒童", "平板雙人", "團體投影"],
+    desc: "數出角色身上穿戴的配件數量，依難度直接找數字或加減乘計算。內建長者／兒童／一般三組快速難度預設。",
+    base: "https://kukocliao.github.io/croc-outfit-game/",
+    modes: [
+      { label: "模式選擇首頁", path: "index.html", cls: "primary" },
+      { label: "主控端（投影）", path: "host.html", cls: "teal" },
+      { label: "平板雙人對戰", path: "duel.html", cls: "green" },
+      { label: "玩法說明", path: "guide.html", cls: "" }
+    ],
+    playerPath: "player.html"
+  },
+  {
+    id: "racing-hedgehogs-game",
+    name: "刺蝟賽跑",
+    subtitle: "策略出牌與心算估分（回合制桌遊）",
+    color: "#F2C14E",
+    code: "跑",
+    audiences: ["child", "group"],
+    tags: ["回合制藏手牌", "兒童", "平板輪流", "手機多人"],
+    desc: "輪流出牌讓各色刺蝟前進 1 步或 2 步，透過控制賽道名次讓手中剩下的牌值最高分。支援手機藏手牌與本機輪流。",
+    base: "https://kukocliao.github.io/racing-hedgehogs-game/",
+    modes: [
+      { label: "模式選擇首頁", path: "index.html", cls: "primary" },
+      { label: "主控端（投影）", path: "host.html", cls: "teal" },
+      { label: "平板／投影本機", path: "local.html", cls: "green" },
+      { label: "玩法說明", path: "guide.html", cls: "" }
+    ],
+    playerPath: "player.html"
+  }
+];
+
+const FILTERS = [
+  { id: "all", label: "全部遊戲" },
+  { id: "elder", label: "長者團體推薦" },
+  { id: "child", label: "兒童／親子" },
+  { id: "group", label: "多人團康" }
+];
+
+let currentFilter = "all";
+const qrDialog = document.getElementById("qr-dialog");
+document.getElementById("qr-close").onclick = () => qrDialog.close();
+qrDialog.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
+
+function openQr(name, url) {
+  document.getElementById("qr-title").textContent = name + "｜玩家端 QR Code";
+  document.getElementById("qr-img").src = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + encodeURIComponent(url);
+  document.getElementById("qr-url").textContent = url;
+  qrDialog.showModal();
+}
+
+function renderFilters() {
+  const el = document.getElementById("filters");
+  el.innerHTML = FILTERS.map((f) => {
+    const count = f.id === "all" ? GAMES.length : GAMES.filter((g) => g.audiences.includes(f.id)).length;
+    return `<button class="filter-btn ${currentFilter === f.id ? "active" : ""}" data-id="${f.id}">${f.label} (${count})</button>`;
+  }).join("");
+  el.querySelectorAll(".filter-btn").forEach((b) => {
+    b.onclick = () => { currentFilter = b.dataset.id; renderFilters(); renderGames(); };
+  });
+}
+
+function renderGames() {
+  const list = currentFilter === "all" ? GAMES : GAMES.filter((g) => g.audiences.includes(currentFilter));
+  const el = document.getElementById("game-grid");
+  el.innerHTML = list.map((g) => {
+    const playerUrl = g.base + g.playerPath;
+    return `<article class="card">
+      <div>
+        <div class="card-head">
+          <div class="badge-icon" style="background:${g.color}">${g.code}</div>
+          <div>
+            <h2>${g.name}</h2>
+            <p class="subtitle">${g.subtitle}</p>
+          </div>
+        </div>
+        <div class="tags" style="margin:12px 0;">
+          ${g.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+        </div>
+        <p class="desc">${g.desc}</p>
+      </div>
+      <div class="actions">
+        ${g.modes.map((m) => `<a class="btn ${m.cls}" href="${g.base + m.path}" target="_blank" rel="noopener noreferrer">${m.label}</a>`).join("")}
+        <button class="btn full" data-qr-name="${g.name}" data-qr-url="${playerUrl}">顯示玩家端 QR Code</button>
+      </div>
+    </article>`;
+  }).join("");
+  el.querySelectorAll("[data-qr-url]").forEach((btn) => {
+    btn.onclick = () => openQr(btn.dataset.qrName, btn.dataset.qrUrl);
+  });
+}
+
+renderFilters();
+renderGames();
+</script>
+</body>
+</html>
