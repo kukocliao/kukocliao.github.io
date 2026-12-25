@@ -66,7 +66,8 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
 .goal-ref{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 12px;margin:8px 0 12px;font-size:.92rem}
 .goal-ref-title{font-weight:700;color:var(--accent);margin-bottom:4px}
 .goal-ref-item{margin:4px 0}
-.dual-tip{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:8px 12px;font-size:.9rem;margin:8px 0}
+.goal-block{padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--card)}
+.goal-block-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed var(--line);font-weight:700;color:var(--accent);font-size:.95rem}
 .label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:.7rem 0 .2rem}
 .label-row label{margin:0}
 
@@ -190,7 +191,6 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
     <label class="req" for="p_reason">選擇上述職能的原因</label><textarea id="p_reason" name="選擇職能原因" required></textarea>
 
     <h3>（二）預期效益</h3>
-    <div class="dual-tip" data-dual-tip hidden>你設定了兩個目標，建議以「①、②」分點對應填寫。</div>
     <details class="guide"><summary>怎麼寫？</summary><ul>
       <li>對個人：練成之後，你會多會什麼？工作上會有什麼不一樣？</li>
       <li>對組織：單位、同事或病人會因此得到什麼？</li>
@@ -198,69 +198,10 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
     </ul>
     <div class="ex"><b>範例（數位創新 4 級）</b><br>個人：學會從找問題、評估工具到導入的完整流程，以後遇到類似專案能自己帶。<br>組織：單位的排程作業不用再手動重複登打，同仁每天省下的時間可以留給病人。</div>
     </details>
-    <label class="req" for="p_benefit_me">對個人的效益</label><textarea id="p_benefit_me" name="效益_個人" required></textarea>
-    <label class="req" for="p_benefit_org">對組織的效益</label><textarea id="p_benefit_org" name="效益_組織" required></textarea>
+    <div id="benefitBlocks"></div>
 
     <h3>（三）計畫內容</h3>
-    <div class="goal-ref" id="goalRef">
-      <div class="goal-ref-title">對照你的目標行為指標</div>
-      <div id="goalRefBody" class="hint" style="margin:0">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</div>
-    </div>
-    <div class="dual-tip" data-dual-tip hidden>你設定了兩個目標，下方計畫內容、完成時間、評估方式與能力證據建議以「①、②」分點對應填寫。</div>
-
-    <div class="label-row">
-      <label class="req" for="p_plan">計畫內容</label>
-      <button type="button" class="btn" id="btnInsert702010">帶入 70 / 20 / 10 填寫模板</button>
-    </div>
-    <p class="hint">在工作中打算怎麼練？主力放在本職工作裡有挑戰的任務（約七成），再搭配向有經驗的人學（約兩成）、上課（約一成）。</p>
-    <details class="guide"><summary>怎麼寫？</summary><ul>
-      <li>寫具體要做的事。「多學習」「加強數位能力」太空泛，別人看不出你要做什麼。</li>
-      <li>對著目標的行為指標寫：指標裡寫到的動作（例如評估、選擇、驗證、導入），計畫裡都要練到。</li>
-      <li>能力主要是在做事的過程中長出來的，上課只是輔助，別整份都寫上課。</li>
-      <li>拆成幾個階段、每段大概何時完成，之後比較好追。</li>
-    </ul>
-    <div class="ex"><b>範例（數位創新 4 級）</b><br>
-      挑戰任務：① 3 月前整理單位排程作業的問題點；② 和資訊室一起評估兩種工具，6 月前選定；③ 試行一個月，收同事回饋再修改；④ 寫成作業說明，教單位同仁使用。<br>
-      向人學：每月和資訊室窗口討論一次進度。<br>
-      上課：參加院內的數位工具相關課程。</div>
-    </details>
-    <textarea id="p_plan" name="計畫內容" placeholder="建議分三部分寫：&#10;【本職挑戰任務 70%】具體要在工作中執行的階段任務與時間&#10;【向人學習 20%】請教對象、同儕回饋或定期討論頻率&#10;【課程進修 10%】搭配的院內外課程或自學教材" required></textarea>
-
-    <label for="p_res">需要的協助或資源</label>
-    <p class="hint">要申請訓練的話，請寫課程名稱與費用。</p>
-    <details class="guide"><summary>怎麼寫？</summary><ul>
-      <li>需要主管或醫院幫什麼：時間、人力、經費、課程、讓你加入某個專案、介紹可以請教的人。</li>
-      <li>也寫你自己準備的部分，例如自己找的書或線上課程。</li>
-      <li>要花錢的東西（例如買工具），順便寫有沒有替代方案。</li>
-    </ul>
-    <div class="ex"><b>範例</b>：請主管每月保留 2 小時讓我和資訊室討論；試行期間需要單位同仁配合試用並給回饋。</div>
-    </details>
-    <textarea id="p_res" name="需要的協助或資源"></textarea>
-
-    <label class="req" for="p_due">預計完成時間</label>
-    <p class="hint">寫個大概的時間就好，多半設半年到一年。</p>
-    <input id="p_due" name="預計完成時間" placeholder="例如：2027 年 6 月底、明年上半年" required>
-
-    <label class="req" for="p_eval">學習成果評估：評估方式</label>
-    <details class="guide"><summary>怎麼寫？</summary><ul>
-      <li>寫清楚：用什麼標準判斷做到了、誰來看、什麼時候看。</li>
-      <li>能用數字就用數字，寫明幾月前達到多少。</li>
-      <li>也可以是主管或同儕觀察、專家評鑑、使用者回饋。</li>
-    </ul>
-    <div class="ex"><b>範例（教學 4 級）</b>：6 月底前完成 3 個教學單元，學員滿意度 4.5 分以上（滿分 5），前後測進步 20% 以上。<br><b>範例（數位創新 4 級）</b>：9 月前新流程正式上線，比較導入前後每週花在排程的時間。</div>
-    </details>
-    <textarea id="p_eval" name="評估方式" required></textarea>
-
-    <label class="req" for="p_evid">學習成果評估：要蒐集的能力證據</label>
-    <p class="hint">用什麼東西證明自己做到了，例如做出來的成果、教材、改善報告。</p>
-    <details class="guide"><summary>怎麼寫？</summary><ul>
-      <li>做出來的東西本身就是證據：教材、教案、SOP、改善報告、系統上線紀錄、會議紀錄、課程簽到表或滿意度結果。</li>
-      <li>證據要能讓別人看出你做到了目標那一級的行為指標。</li>
-      <li>邊做邊留，別等到最後才回頭找。</li>
-    </ul>
-    <div class="ex"><b>範例（數位創新 4 級）</b>：工具評估比較表、試行回饋紀錄、新流程作業說明、上線前後的時間統計。</div>
-    </details>
-    <textarea id="p_evid" name="能力證據" required></textarea>
+    <div id="planBlocks"></div>
   </section>
   <button class="submit" type="submit">送出</button>
   <p class="msg" role="status"></p>
@@ -452,6 +393,81 @@ document.getElementById('goals').innerHTML = [1,2].map(n => `
     <div class="goal-warn" id="g${n}w" hidden></div>
   </div>`).join('');
 
+// （二）預期效益：依目標數量自動呈現 1 組或 2 組
+const PER_GOAL_FIELDS = ['效益_個人','效益_組織','計畫內容','需要的協助或資源','預計完成時間','評估方式','能力證據'];
+document.getElementById('benefitBlocks').innerHTML = [1,2].map(n => `
+  <div class="goal-block" id="benefitBlock${n}" data-goal-block="${n}" ${n===2?'hidden':''}>
+    <div class="goal-block-head" id="benefitHead${n}">目標 ${n}</div>
+    <label class="req" for="p_benefit_me_${n}">對個人的效益</label>
+    <textarea id="p_benefit_me_${n}" name="g${n}_效益_個人" data-goal-req="${n}" ${n===1?'required':''}></textarea>
+    <label class="req" for="p_benefit_org_${n}">對組織的效益</label>
+    <textarea id="p_benefit_org_${n}" name="g${n}_效益_組織" data-goal-req="${n}" ${n===1?'required':''}></textarea>
+  </div>`).join('');
+
+// （三）計畫內容：依目標數量自動呈現 1 組或 2 組
+document.getElementById('planBlocks').innerHTML = [1,2].map(n => `
+  <div class="goal-block" id="planBlock${n}" data-goal-block="${n}" ${n===2?'hidden':''}>
+    <div class="goal-block-head" id="planHead${n}">目標 ${n}</div>
+    <div class="goal-ref" id="goalRef${n}">
+      <div class="goal-ref-title">對照目標 ${n} 行為指標</div>
+      <div id="goalRefBody${n}" class="hint" style="margin:0">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</div>
+    </div>
+
+    <div class="label-row">
+      <label class="req" for="p_plan_${n}">計畫內容</label>
+      <button type="button" class="btn" data-insert-702010="p_plan_${n}">帶入 70 / 20 / 10 填寫模板</button>
+    </div>
+    <p class="hint">在工作中打算怎麼練？主力放在本職工作裡有挑戰的任務（約七成），再搭配向有經驗的人學（約兩成）、上課（約一成）。</p>
+    <details class="guide"><summary>怎麼寫？</summary><ul>
+      <li>寫具體要做的事。「多學習」「加強數位能力」太空泛，別人看不出你要做什麼。</li>
+      <li>對著目標的行為指標寫：指標裡寫到的動作（例如評估、選擇、驗證、導入），計畫裡都要練到。</li>
+      <li>能力主要是在做事的過程中長出來的，上課只是輔助，別整份都寫上課。</li>
+      <li>拆成幾個階段、每段大概何時完成，之後比較好追。</li>
+    </ul>
+    <div class="ex"><b>範例（數位創新 4 級）</b><br>
+      挑戰任務：① 3 月前整理單位排程作業的問題點；② 和資訊室一起評估兩種工具，6 月前選定；③ 試行一個月，收同事回饋再修改；④ 寫成作業說明，教單位同仁使用。<br>
+      向人學：每月和資訊室窗口討論一次進度。<br>
+      上課：參加院內的數位工具相關課程。</div>
+    </details>
+    <textarea id="p_plan_${n}" name="g${n}_計畫內容" data-goal-req="${n}" placeholder="建議分三部分寫：&#10;【本職挑戰任務 70%】具體要在工作中執行的階段任務與時間&#10;【向人學習 20%】請教對象、同儕回饋或定期討論頻率&#10;【課程進修 10%】搭配的院內外課程或自學教材" ${n===1?'required':''}></textarea>
+
+    <label for="p_res_${n}">需要的協助或資源</label>
+    <p class="hint">要申請訓練的話，請寫課程名稱與費用。</p>
+    <details class="guide"><summary>怎麼寫？</summary><ul>
+      <li>需要主管或醫院幫什麼：時間、人力、經費、課程、讓你加入某個專案、介紹可以請教的人。</li>
+      <li>也寫你自己準備的部分，例如自己找的書或線上課程。</li>
+      <li>要花錢的東西（例如買工具），順便寫有沒有替代方案。</li>
+    </ul>
+    <div class="ex"><b>範例</b>：請主管每月保留 2 小時讓我和資訊室討論；試行期間需要單位同仁配合試用並給回饋。</div>
+    </details>
+    <textarea id="p_res_${n}" name="g${n}_需要的協助或資源"></textarea>
+
+    <label class="req" for="p_due_${n}">預計完成時間</label>
+    <p class="hint">寫個大概的時間就好，多半設半年到一年。</p>
+    <input id="p_due_${n}" name="g${n}_預計完成時間" data-goal-req="${n}" placeholder="例如：2027 年 6 月底、明年上半年" ${n===1?'required':''}>
+
+    <label class="req" for="p_eval_${n}">學習成果評估：評估方式</label>
+    <details class="guide"><summary>怎麼寫？</summary><ul>
+      <li>寫清楚：用什麼標準判斷做到了、誰來看、什麼時候看。</li>
+      <li>能用數字就用數字，寫明幾月前達到多少。</li>
+      <li>也可以是主管或同儕觀察、專家評鑑、使用者回饋。</li>
+    </ul>
+    <div class="ex"><b>範例（教學 4 級）</b>：6 月底前完成 3 個教學單元，學員滿意度 4.5 分以上（滿分 5），前後測進步 20% 以上。<br><b>範例（數位創新 4 級）</b>：9 月前新流程正式上線，比較導入前後每週花在排程的時間。</div>
+    </details>
+    <textarea id="p_eval_${n}" name="g${n}_評估方式" data-goal-req="${n}" ${n===1?'required':''}></textarea>
+
+    <label class="req" for="p_evid_${n}">學習成果評估：要蒐集的能力證據</label>
+    <p class="hint">用什麼東西證明自己做到了，例如做出來的成果、教材、改善報告。</p>
+    <details class="guide"><summary>怎麼寫？</summary><ul>
+      <li>做出來的東西本身就是證據：教材、教案、SOP、改善報告、系統上線紀錄、會議紀錄、課程簽到表或滿意度結果。</li>
+      <li>證據要能讓別人看出你做到了目標那一級的行為指標。</li>
+      <li>邊做邊留，別等到最後才回頭找。</li>
+    </ul>
+    <div class="ex"><b>範例（數位創新 4 級）</b>：工具評估比較表、試行回饋紀錄、新流程作業說明、上線前後的時間統計。</div>
+    </details>
+    <textarea id="p_evid_${n}" name="g${n}_能力證據" data-goal-req="${n}" ${n===1?'required':''}></textarea>
+  </div>`).join('');
+
 // 檢核表
 document.getElementById('checkRows').innerHTML = CHECKS.map(([d,t],i) => `
   <tr data-radio-group="檢核_${d}" data-label="檢核項目「${d}」"><td><b>${d}</b></td><td>${i+1}. ${t}</td>
@@ -500,7 +516,16 @@ function getSelfEvalMap() {
   return map;
 }
 
-// 更新目標設定的選項標籤、防呆提醒、雙目標提示與「（三）計畫內容」參考條
+function getGoalLabel(n) {
+  const c = document.getElementById(`g${n}c`), l = document.getElementById(`g${n}l`);
+  if (!c || !l) return `目標 ${n}`;
+  if (c.value && l.value) return `目標 ${n}｜${c.value} ${l.value} ${LEVEL_NAMES[l.value]}`;
+  if (c.value) return `目標 ${n}｜${c.value}（請選擇目標級別）`;
+  if (l.value) return `目標 ${n}｜${l.value} ${LEVEL_NAMES[l.value]}（請選擇職能項目）`;
+  return `目標 ${n}`;
+}
+
+// 更新目標設定的選項標籤、防呆提醒、動態目標區塊與行為指標參考條
 function syncGoalsAndRefs() {
   if (page !== 'plan') return;
   const selfMap = getSelfEvalMap();
@@ -516,7 +541,6 @@ function syncGoalsAndRefs() {
     });
   });
 
-  const refs = [];
   [1, 2].forEach(n => {
     const c = document.getElementById(`g${n}c`), l = document.getElementById(`g${n}l`);
     const out = document.getElementById(`g${n}i`), hid = document.getElementById(`g${n}h`), warn = document.getElementById(`g${n}w`);
@@ -536,30 +560,49 @@ function syncGoalsAndRefs() {
     }
     if (msgs.length) { warn.textContent = msgs.join(' '); warn.hidden = false; }
 
-    if (comp && l.value) {
-      refs.push(`<div class="goal-ref-item"><b>目標 ${n}｜${esc(c.value)} ${esc(l.value)} ${esc(LEVEL_NAMES[l.value])}</b>：${esc(t)}</div>`);
+    const label = getGoalLabel(n);
+    const bHead = document.getElementById(`benefitHead${n}`);
+    const pHead = document.getElementById(`planHead${n}`);
+    if (bHead) bHead.textContent = label;
+    if (pHead) pHead.textContent = label;
+
+    const refBody = document.getElementById(`goalRefBody${n}`);
+    if (refBody) {
+      refBody.innerHTML = (comp && l.value)
+        ? `<div class="goal-ref-item"><b>${esc(c.value)} ${esc(l.value)} ${esc(LEVEL_NAMES[l.value])}</b>：${esc(t)}</div>`
+        : '<span class="hint">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</span>';
     }
   });
 
-  const refBody = document.getElementById('goalRefBody');
-  refBody.innerHTML = refs.length ? refs.join('') : '<span class="hint">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</span>';
-
+  // 依是否設定目標 2 自動顯示或隱藏第 2 組預期效益與計畫內容，並同步必填狀態
   const hasGoal2 = Boolean(c2.value || l2.value);
-  document.querySelectorAll('[data-dual-tip]').forEach(el => { el.hidden = !hasGoal2; });
+  document.querySelectorAll('[data-goal-block="2"]').forEach(el => { el.hidden = !hasGoal2; });
+  document.querySelectorAll('[data-goal-req="2"]').forEach(el => {
+    el.required = hasGoal2;
+    if (!hasGoal2) {
+      el.classList.remove('invalid');
+      if (el.nextElementSibling && el.nextElementSibling.classList.contains('field-err')) {
+        el.nextElementSibling.remove();
+      }
+    }
+  });
 }
 
-// 70 / 20 / 10 填寫模板按鈕
+// 70 / 20 / 10 填寫模板按鈕（支援目標 1 與目標 2 各自帶入）
 const TEMPLATE_702010 = `【本職挑戰任務（約 70%）】\n1. \n2. \n\n【向有經驗的人學習（約 20%）】\n- \n\n【課程或自主進修（約 10%）】\n- `;
-document.getElementById('btnInsert702010').addEventListener('click', () => {
-  const ta = document.getElementById('p_plan');
-  if (!ta.value.trim()) {
-    ta.value = TEMPLATE_702010;
-  } else {
-    if (!confirm('欄位已有內容，要在現有內容下方附加 70 / 20 / 10 模板嗎？')) return;
-    ta.value = ta.value.replace(/\s+$/, '') + '\n\n' + TEMPLATE_702010;
-  }
-  ta.focus();
-  ta.dispatchEvent(new Event('input', { bubbles: true }));
+document.querySelectorAll('[data-insert-702010]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ta = document.getElementById(btn.dataset.insert702010);
+    if (!ta) return;
+    if (!ta.value.trim()) {
+      ta.value = TEMPLATE_702010;
+    } else {
+      if (!confirm('欄位已有內容，要在現有內容下方附加 70 / 20 / 10 模板嗎？')) return;
+      ta.value = ta.value.replace(/\s+$/, '') + '\n\n' + TEMPLATE_702010;
+    }
+    ta.focus();
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 });
 
 // 進度計算
@@ -696,11 +739,17 @@ function clearValidationStyles(form) {
 }
 
 function getFieldLabel(form, el) {
+  let text = el.name || '必填欄位';
   if (el.id) {
     const lbl = form.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-    if (lbl) return lbl.textContent.trim();
+    if (lbl) text = lbl.textContent.trim();
   }
-  return el.name || '必填欄位';
+  const block = el.closest('[data-goal-block]');
+  if (block && form.id === 'plan') {
+    const hasGoal2 = Boolean(form.querySelector('#g2c').value || form.querySelector('#g2l').value);
+    if (hasGoal2) text = `目標 ${block.dataset.goalBlock}：${text}`;
+  }
+  return text;
 }
 
 function validateForm(form) {
@@ -745,11 +794,44 @@ function validateForm(form) {
   return missing;
 }
 
+function buildSubmitData(form) {
+  const raw = Object.fromEntries(new FormData(form));
+  if (form.id !== 'plan') return { _sheet: form.dataset.sheet, ...raw };
+
+  const data = { _sheet: form.dataset.sheet };
+  for (const [k, v] of Object.entries(raw)) {
+    if (/^g[12]_/.test(k)) continue;
+    data[k] = v;
+  }
+  const hasGoal2 = Boolean(raw['目標2_職能'] || raw['目標2_級別']);
+  const label1 = getGoalLabel(1);
+  const label2 = getGoalLabel(2);
+  PER_GOAL_FIELDS.forEach(key => {
+    const v1 = (raw[`g1_${key}`] || '').trim();
+    const v2 = (raw[`g2_${key}`] || '').trim();
+    if (!hasGoal2) {
+      data[key] = v1;
+    } else {
+      const parts = [];
+      if (v1) parts.push(`【${label1}】\n${v1}`);
+      if (v2) parts.push(`【${label2}】\n${v2}`);
+      data[key] = parts.join('\n\n');
+    }
+  });
+  return data;
+}
+
 // 初始化表單：草稿還原、事件綁定與送出
 document.querySelectorAll('form').forEach(f => {
   applyDefaults(f);
   try {
     const d = JSON.parse(localStorage.getItem(KEY(f.id)) || '{}');
+    // 相容舊版單欄草稿：若舊欄位有值且新版 g1_ 尚未存值，自動帶入目標 1
+    if (f.id === 'plan') {
+      PER_GOAL_FIELDS.forEach(k => {
+        if (d[k] && !d[`g1_${k}`]) d[`g1_${k}`] = d[k];
+      });
+    }
     for (const [k,v] of Object.entries(d)) {
       f.querySelectorAll(`[name="${CSS.escape(k)}"]`).forEach(el => {
         if (el.type === 'radio') el.checked = el.value === v;
@@ -798,7 +880,7 @@ document.querySelectorAll('form').forEach(f => {
     }
 
     if (!ENDPOINT) { msg.className = 'msg err'; msg.textContent = '表單還沒接上試算表，請通知承辦人。'; return; }
-    const data = { _sheet: f.dataset.sheet, ...Object.fromEntries(new FormData(f)) };
+    const data = buildSubmitData(f);
     btn.disabled = true; btn.textContent = '送出中⋯';
     try {
       // text/plain 避開 CORS 預檢；no-cors 讀不到回應，同步保存本機留底供使用者備份或補送
