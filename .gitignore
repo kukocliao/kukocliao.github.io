@@ -1,0 +1,10 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Local agent / editor configs
+.claude/
+
+# Local backups
+*.bak-*
+*_backup.*

@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="無心插柳柳橙汁｜職能治療師，專注早期療育、學校系統、長照臨床實務、數位自動化與互動教材研發，Podcast《別人爸爸比較好》主持人。">
+    <meta property="og:title" content="無心插柳柳橙汁 | 職能治療師">
+    <meta property="og:description" content="深耕早期療育、學校系統與長照領域，結合數位自動化與創新互動教材研發。">
+    <meta property="og:type" content="website">
     <title>無心插柳柳橙汁 | 職能治療師</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -58,15 +62,15 @@
     <nav class="fixed top-4 left-4 right-4 clay-card z-50">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <span class="font-black text-neutral-800 text-lg md:text-xl">無心插柳柳橙汁</span>
-            <div class="flex items-center gap-4 md:gap-6">
+            <div class="flex items-center gap-4 md:gap-6 overflow-x-auto whitespace-nowrap">
                 <a href="#about" class="text-zinc-600 hover:text-emerald-700 font-bold text-sm md:text-base transition-colors">關於我</a>
                 <a href="#specialty" class="text-zinc-600 hover:text-emerald-700 font-bold text-sm md:text-base transition-colors">專業領域</a>
                 <a href="#podcast" class="text-zinc-600 hover:text-emerald-700 font-bold text-sm md:text-base transition-colors">Podcast</a>
                 <a href="#contact" class="text-zinc-600 hover:text-emerald-700 font-bold text-sm md:text-base transition-colors">聯絡合作</a>
-                <a href="https://www.instagram.com/ot_supportyou/" target="_blank" class="text-emerald-700 hover:text-emerald-800 font-black text-sm md:text-base flex items-center gap-1">
+                <a href="https://www.instagram.com/ot_supportyou/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-800 font-black text-sm md:text-base flex items-center gap-1">
                     📸 IG
                 </a>
-                <a href="https://www.threads.net/@ot_supportyou" target="_blank" class="text-neutral-700 hover:text-neutral-900 font-black text-sm md:text-base flex items-center gap-1">
+                <a href="https://www.threads.net/@ot_supportyou" target="_blank" rel="noopener noreferrer" class="text-neutral-700 hover:text-neutral-900 font-black text-sm md:text-base flex items-center gap-1">
                     💬 Threads
                 </a>
             </div>
@@ -160,7 +164,7 @@
 
                     <div class="flex flex-col sm:flex-row items-center gap-6">
                         <!-- CTA Button -->
-                        <a href="https://podcasts.apple.com/us/podcast/%E5%88%A5%E4%BA%BA%E7%88%B8%E7%88%B8%E6%AF%94%E8%BC%83%E5%A5%BD/id1805438155" target="_blank" class="clay-btn rounded-2xl px-8 py-4 font-bold text-emerald-950 cursor-pointer text-base inline-block text-center">
+                        <a href="https://podcasts.apple.com/us/podcast/%E5%88%A5%E4%BA%BA%E7%88%B8%E7%88%B8%E6%AF%94%E8%BC%83%E5%A5%BD/id1805438155" target="_blank" rel="noopener noreferrer" class="clay-btn rounded-2xl px-8 py-4 font-bold text-emerald-950 cursor-pointer text-base inline-block text-center">
                             🎧 立即在 Apple Podcasts 收聽
                         </a>
 
@@ -204,8 +208,10 @@
                         btn.disabled = true;
                         status.className = 'text-center font-semibold min-h-[1.5rem] text-zinc-500';
                         status.textContent = '傳送中…';
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 15000);
                         try {
-                            const res = await fetch(CONTACT_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
+                            const res = await fetch(CONTACT_URL, { method: 'POST', body: new URLSearchParams(new FormData(form)), signal: controller.signal });
                             const data = await res.json();
                             if (!data.ok) throw new Error(data.error);
                             form.reset();
@@ -213,8 +219,11 @@
                             status.textContent = '已收到您的訊息，我會盡快回覆！';
                         } catch (err) {
                             status.className = 'text-center font-semibold min-h-[1.5rem] text-red-600';
-                            status.textContent = '送出失敗，請稍後再試，或直接到 IG / Threads 私訊我。';
+                            status.textContent = err.name === 'AbortError'
+                                ? '連線逾時，請稍後再試，或直接到 IG / Threads 私訊我。'
+                                : '送出失敗，請稍後再試，或直接到 IG / Threads 私訊我。';
                         } finally {
+                            clearTimeout(timer);
                             btn.disabled = false;
                         }
                     });
@@ -237,7 +246,7 @@
                             <p class="font-bold text-neutral-800 text-lg">Instagram</p>
                             <p class="text-xs text-zinc-500 mb-3">掃描追蹤日常圖文</p>
                         </div>
-                        <a href="https://www.instagram.com/ot_supportyou/" target="_blank" class="clay-btn text-emerald-950 font-bold px-6 py-2.5 rounded-xl text-sm w-full text-center">
+                        <a href="https://www.instagram.com/ot_supportyou/" target="_blank" rel="noopener noreferrer" class="clay-btn text-emerald-950 font-bold px-6 py-2.5 rounded-xl text-sm w-full text-center">
                             📸 立即追蹤
                         </a>
                     </div>
@@ -249,7 +258,7 @@
                             <p class="font-bold text-neutral-800 text-lg">Threads</p>
                             <p class="text-xs text-zinc-500 mb-3">掃描追蹤觀點文字</p>
                         </div>
-                        <a href="https://www.threads.net/@ot_supportyou" target="_blank" class="clay-btn text-emerald-950 font-bold px-6 py-2.5 rounded-xl text-sm w-full text-center">
+                        <a href="https://www.threads.net/@ot_supportyou" target="_blank" rel="noopener noreferrer" class="clay-btn text-emerald-950 font-bold px-6 py-2.5 rounded-xl text-sm w-full text-center">
                             💬 立即追蹤
                         </a>
                     </div>
