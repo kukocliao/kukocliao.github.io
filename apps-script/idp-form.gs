@@ -134,6 +134,13 @@ function findRosterUser(ss, identifier) {
   return null;
 }
 
+// 首次啟用寄信功能前，請在 Apps Script 編輯器選擇此函式並點選「執行」完成寄信權限授權
+function authorizeMail() {
+  const quota = MailApp.getRemainingDailyQuota();
+  Logger.log('MailApp 已授權，今日剩餘寄信額度：' + quota);
+  return quota;
+}
+
 function handleRequestOtp(ss, d) {
   const user = findRosterUser(ss, d.identifier);
   if (!user) {
@@ -158,8 +165,6 @@ function handleRequestOtp(ss, d) {
     role: user.role,
     tries: 0,
   };
-  cache.put('otp:' + user.empno.toLowerCase(), JSON.stringify(payload), OTP_TTL_SEC);
-  cache.put(cooldownKey, '1', OTP_COOLDOWN_SEC);
 
   const subject = '[IDP 進度表] 登入驗證碼：' + code;
   const body = [
@@ -174,8 +179,16 @@ function handleRequestOtp(ss, d) {
   try {
     MailApp.sendEmail(user.email, subject, body);
   } catch (err) {
-    return jsonOut({ ok: false, error: '驗證碼寄送失敗，請稍後再試或聯繫主管。' });
+    const detail = String(err || '');
+    if (/permission|authoriz|權限|授權/i.test(detail)) {
+      return jsonOut({ ok: false, error: '後端尚未授權寄信權限，請主管在 Apps Script 編輯器執行一次 authorizeMail 完成授權。' });
+    }
+    return jsonOut({ ok: false, error: '驗證碼寄送失敗：' + detail });
   }
+
+  // 寄信成功後才寫入驗證碼與冷卻時間，避免寄信失敗時誤鎖 45 秒
+  cache.put('otp:' + user.empno.toLowerCase(), JSON.stringify(payload), OTP_TTL_SEC);
+  cache.put(cooldownKey, '1', OTP_COOLDOWN_SEC);
 
   return jsonOut({
     ok: true,
