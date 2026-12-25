@@ -150,6 +150,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
     <h2>基本資料</h2>
     <p class="hint">請確認單位與直屬主管姓名是否正確，如有不同可直接修改。</p>
     <div class="grid">
+      <div><label class="req" for="p_year">計畫年度</label><input id="p_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="p_name">姓名</label><input id="p_name" name="姓名" required></div>
       <div><label class="req" for="p_empno">員工編號</label><input id="p_empno" name="員工編號" required></div>
       <div><label class="req" for="p_unit">單位</label><input id="p_unit" name="單位" value="復健部" required></div>
@@ -270,6 +271,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
+      <div><label class="req" for="r_year">計畫年度</label><input id="r_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="r_name">姓名</label><input id="r_name" name="姓名" required></div>
       <div><label class="req" for="r_date">填寫日期</label><input id="r_date" type="date" name="填寫日期" required></div>
     </div>
@@ -302,7 +304,8 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
-      <div><label class="req" for="f_boss">主管姓名</label><input id="f_boss" name="主管姓名" required></div>
+      <div><label class="req" for="f_year">計畫年度</label><input id="f_year" name="計畫年度" inputmode="numeric" required></div>
+      <div><label class="req" for="f_boss">主管姓名</label><input id="f_boss" name="主管姓名" value="廖書毅" required></div>
       <div><label class="req" for="f_name">同仁姓名</label><input id="f_name" name="同仁姓名" required></div>
       <div><label class="req" for="f_date">填寫日期</label><input id="f_date" type="date" name="填寫日期" required></div>
     </div>
@@ -329,7 +332,8 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
-      <div><label class="req" for="c_boss">主管姓名</label><input id="c_boss" name="主管姓名" required></div>
+      <div><label class="req" for="c_year">計畫年度</label><input id="c_year" name="計畫年度" inputmode="numeric" required></div>
+      <div><label class="req" for="c_boss">主管姓名</label><input id="c_boss" name="主管姓名" value="廖書毅" required></div>
       <div><label class="req" for="c_name">同仁姓名</label><input id="c_name" name="同仁姓名" required></div>
       <div><label class="req" for="c_date">檢核日期</label><input id="c_date" type="date" name="檢核日期" required></div>
     </div>
@@ -467,15 +471,23 @@ document.querySelectorAll('form').forEach(f => f.hidden = f.id !== page);
 document.getElementById('title').textContent = document.title = PAGES[page][0];
 document.getElementById('subtitle').textContent = PAGES[page][1];
 
-// 預設今日日期與網址參數（?unit=...&boss=...）
+// 預設今日日期、計畫年度與網址參數（?unit=...&boss=...&emp=...&year=...）
 function applyDefaults(form) {
   const today = todayStr();
+  const thisYear = String(new Date().getFullYear());
   form.querySelectorAll('input[type="date"]').forEach(el => { if (!el.value) el.value = today; });
-  const pUnit = params.get('unit'), pBoss = params.get('boss');
+  const pYear = params.get('year'), pUnit = params.get('unit'), pBoss = params.get('boss'), pEmp = params.get('emp');
+  const yearEl = form.querySelector('[name="計畫年度"]');
   const unitEl = form.querySelector('[name="單位"]');
   const bossEl = form.querySelector('[name="直屬主管姓名"],[name="主管姓名"]');
+  const empEl = form.querySelector('[name="同仁姓名"]');
+  if (yearEl) {
+    if (pYear) yearEl.value = pYear;
+    else if (!yearEl.value) yearEl.value = thisYear;
+  }
   if (unitEl && pUnit) unitEl.value = pUnit;
   if (bossEl && pBoss) bossEl.value = pBoss;
+  if (empEl && pEmp) empEl.value = pEmp;
 }
 
 // 取得自評結果表
