@@ -5,29 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>共通職能 IDP</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#222;--muted:#666;--line:#ddd;--accent:#2f6f5e;--accent-soft:#e3f0ec;--err:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bg:#18191a;--card:#232527;--ink:#eee;--muted:#aaa;--line:#3a3c3f;--accent:#6fc3a8;--accent-soft:#1f3a32;--err:#ff8a80}}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#222;--muted:#666;--line:#ddd;--accent:#2f6f5e;--accent-soft:#e3f0ec;--err:#b3261e;--err-soft:#fdecea;--warn:#8a5300;--warn-soft:#fff6e5}
+@media (prefers-color-scheme:dark){:root{--bg:#18191a;--card:#232527;--ink:#eee;--muted:#aaa;--line:#3a3c3f;--accent:#6fc3a8;--accent-soft:#1f3a32;--err:#ff8a80;--err-soft:#3c1f1e;--warn:#ffd180;--warn-soft:#3a2d15}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
 h1{font-size:1.4rem;margin:.5rem 0}
 h2{font-size:1.15rem;margin:0 0 .5rem}
 h3{font-size:1rem;margin:1rem 0 .3rem}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.tabs button{flex:1;min-width:120px;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-size:15px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
 label{display:block;font-weight:600;margin:.7rem 0 .2rem}
 .req::after{content:" *";color:var(--err)}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
-textarea{min-height:90px;resize:vertical}
+textarea{min-height:96px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .hint{color:var(--muted);font-size:.9rem;margin:.2rem 0}
 .def{color:var(--muted);font-size:.92rem;margin:.2rem 0 .6rem}
 .levels{display:grid;gap:6px}
 .levels label{display:flex;gap:8px;font-weight:400;margin:0;padding:8px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .levels label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.levels input{width:auto;margin-top:4px}
+.levels input{width:auto;margin-top:4px;flex:0 0 auto}
 .lv{font-weight:600;white-space:nowrap}
 .indicator{background:var(--accent-soft);padding:8px 10px;border-radius:6px;min-height:2.5em;font-size:.95rem}
 .yn{display:flex;gap:16px;flex-wrap:wrap}
@@ -36,8 +33,13 @@ textarea{min-height:90px;resize:vertical}
 table{width:100%;border-collapse:collapse}
 td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
 th{font-size:.9rem;color:var(--muted)}
-.submit{width:100%;padding:14px;font-size:17px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer;margin-top:8px}
-.submit:disabled{opacity:.6}
+.submit{width:100%;padding:14px;font-size:17px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer;margin-top:8px;font-weight:600}
+.submit:disabled{opacity:.6;cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{opacity:.92;color:#fff}
+.btn.danger:hover{border-color:var(--err);color:var(--err)}
 .msg{margin:10px 0;font-weight:600}
 .msg.err{color:var(--err)}
 .msg.ok{color:var(--accent)}
@@ -48,6 +50,47 @@ details.guide ul{margin:.3rem 0;padding-left:1.2rem}
 details.guide .ex{background:var(--card);border:1px dashed var(--line);border-radius:6px;padding:6px 10px;margin:.4rem 0}
 .intro{background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin:12px 0}
 .intro ol{margin:.3rem 0;padding-left:1.3rem}
+
+/* 頂部進度與自動暫存狀態列 */
+.status-bar{position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.status-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.88rem}
+.status-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted)}
+.status-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prog-track{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;width:0%;background:var(--accent);transition:width .2s ease}
+
+/* 目標連動、提醒與模板工具列 */
+.goal{padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.goal-warn{margin:.45rem 0 0;padding:7px 10px;border-radius:6px;background:var(--warn-soft);color:var(--warn);font-size:.9rem}
+.goal-warn.err{background:var(--err-soft);color:var(--err)}
+.goal-ref{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 12px;margin:8px 0 12px;font-size:.92rem}
+.goal-ref-title{font-weight:700;color:var(--accent);margin-bottom:4px}
+.goal-ref-item{margin:4px 0}
+.dual-tip{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:8px 12px;font-size:.9rem;margin:8px 0}
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:.7rem 0 .2rem}
+.label-row label{margin:0}
+
+/* 友善驗證紅框 */
+.invalid{border-color:var(--err)!important;background:var(--err-soft)!important}
+fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(--err);outline-offset:4px;border-radius:8px}
+.field-err{color:var(--err);font-size:.88rem;font-weight:600;margin:.25rem 0 0}
+
+/* 送出留底摘要卡 */
+.receipt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.receipt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.receipt-dl{display:grid;gap:10px;margin:0}
+.receipt-row{border-bottom:1px dashed var(--line);padding-bottom:8px}
+.receipt-row:last-child{border-bottom:0;padding-bottom:0}
+.receipt-k{font-size:.86rem;color:var(--muted);font-weight:600}
+.receipt-v{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.notice-banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+
+@media print{
+  body{background:#fff;color:#000}
+  main{max-width:none;padding:0}
+  .status-bar,.receipt-actions,.no-print,#subtitle{display:none!important}
+  section.card{border:1px solid #bbb;box-shadow:none;break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -55,25 +98,62 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
 <h1 id="title">共通職能自評與個人發展計畫（IDP）</h1>
 <p class="hint" id="subtitle">自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。</p>
 
+<!-- 頂部進度與自動暫存狀態列 -->
+<div class="status-bar no-print" id="statusBar">
+  <div class="status-top">
+    <div class="status-meta">
+      <strong id="progText">進度計算中⋯</strong>
+      <span id="draftText">草稿會自動暫存於本裝置，中斷可稍後再填</span>
+    </div>
+    <div class="status-actions">
+      <button type="button" class="btn" id="btnViewLast" hidden>查看上次留底</button>
+      <button type="button" class="btn danger" id="btnClearDraft">清除重填</button>
+    </div>
+  </div>
+  <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="progFill"></div></div>
+</div>
+
+<!-- 送出留底摘要卡 -->
+<section class="card" id="receiptCard" hidden>
+  <div class="receipt-head">
+    <div>
+      <h2 id="receiptTitle" style="margin:0">已送出，以下為本次填寫留底</h2>
+      <p class="hint" id="receiptTime" style="margin:.2rem 0 0"></p>
+    </div>
+  </div>
+  <div class="notice-banner no-print">
+    建議先「列印／存成 PDF」或「複製完整內容」留存，方便後續與主管進行 1 對 1 面談對照。本裝置也會暫存這筆留底，若需補送可直接點選下方按鈕。
+  </div>
+  <div class="receipt-dl" id="receiptBody"></div>
+  <p class="msg" id="receiptMsg" role="status"></p>
+  <div class="receipt-actions no-print">
+    <button type="button" class="btn primary" id="btnPrintReceipt">列印／存成 PDF</button>
+    <button type="button" class="btn" id="btnCopyReceipt">一鍵複製完整內容</button>
+    <button type="button" class="btn" id="btnResendReceipt">重新送出這份內容</button>
+    <button type="button" class="btn" id="btnNewForm">返回填寫新表單</button>
+  </div>
+</section>
+
 <!-- ① 自評與 IDP -->
-<form id="plan" data-sheet="自評與IDP">
+<form id="plan" data-sheet="自評與IDP" novalidate>
   <div class="intro">
-    <b>這份怎麼填（大約 20–30 分鐘）</b>
+    <b>這份怎麼填（大約 20–30 分鐘，可分段填寫）</b>
     <ol>
       <li>先替五項職能自評，看看自己現在在哪一級。</li>
       <li>挑一項今年想練的職能，訂一個目標級別。</li>
       <li>寫下打算怎麼練、需要什麼幫忙、什麼時候完成、用什麼證明自己做到了。</li>
-      <li>送出後找主管談一次，主管的工作是幫你找資源、陪你執行。</li>
+      <li>送出後畫面會保留留底摘要，請存成 PDF 或複製留存，再找主管談一次。</li>
     </ol>
-    這份計畫由你自己寫，主管負責支援你，跟考績無關。每一欄下面都有「怎麼寫？」可以點開看提醒和範例。
+    這份計畫由你自己寫，主管負責支援你，跟考績無關。每一欄下面都有「怎麼寫？」可以點開看提醒和範例。若使用共用電腦，填完送出後系統會自動清除草稿。
   </div>
   <section class="card">
     <h2>基本資料</h2>
+    <p class="hint">請確認單位與直屬主管姓名是否正確，如有不同可直接修改。</p>
     <div class="grid">
       <div><label class="req" for="p_name">姓名</label><input id="p_name" name="姓名" required></div>
       <div><label class="req" for="p_empno">員工編號</label><input id="p_empno" name="員工編號" required></div>
       <div><label class="req" for="p_unit">單位</label><input id="p_unit" name="單位" value="復健部" required></div>
-      <div><label class="req" for="p_title">職稱</label><input id="p_title" name="職稱" required></div>
+      <div><label class="req" for="p_title">職稱</label><input id="p_title" name="職稱" placeholder="例如：職能治療師" required></div>
       <div><label class="req" for="p_boss">直屬主管姓名</label><input id="p_boss" name="直屬主管姓名" value="廖書毅" required></div>
       <div><label class="req" for="p_date">填寫日期</label><input id="p_date" type="date" name="填寫日期" required></div>
     </div>
@@ -109,6 +189,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
     <label class="req" for="p_reason">選擇上述職能的原因</label><textarea id="p_reason" name="選擇職能原因" required></textarea>
 
     <h3>（二）預期效益</h3>
+    <div class="dual-tip" data-dual-tip hidden>你設定了兩個目標，建議以「①、②」分點對應填寫。</div>
     <details class="guide"><summary>怎麼寫？</summary><ul>
       <li>對個人：練成之後，你會多會什麼？工作上會有什麼不一樣？</li>
       <li>對組織：單位、同事或病人會因此得到什麼？</li>
@@ -120,7 +201,16 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
     <label class="req" for="p_benefit_org">對組織的效益</label><textarea id="p_benefit_org" name="效益_組織" required></textarea>
 
     <h3>（三）計畫內容</h3>
-    <label class="req" for="p_plan">計畫內容</label>
+    <div class="goal-ref" id="goalRef">
+      <div class="goal-ref-title">對照你的目標行為指標</div>
+      <div id="goalRefBody" class="hint" style="margin:0">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</div>
+    </div>
+    <div class="dual-tip" data-dual-tip hidden>你設定了兩個目標，下方計畫內容、完成時間、評估方式與能力證據建議以「①、②」分點對應填寫。</div>
+
+    <div class="label-row">
+      <label class="req" for="p_plan">計畫內容</label>
+      <button type="button" class="btn" id="btnInsert702010">帶入 70 / 20 / 10 填寫模板</button>
+    </div>
     <p class="hint">在工作中打算怎麼練？主力放在本職工作裡有挑戰的任務（約七成），再搭配向有經驗的人學（約兩成）、上課（約一成）。</p>
     <details class="guide"><summary>怎麼寫？</summary><ul>
       <li>寫具體要做的事。「多學習」「加強數位能力」太空泛，別人看不出你要做什麼。</li>
@@ -133,7 +223,8 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
       向人學：每月和資訊室窗口討論一次進度。<br>
       上課：參加院內的數位工具相關課程。</div>
     </details>
-    <textarea id="p_plan" name="計畫內容" required></textarea>
+    <textarea id="p_plan" name="計畫內容" placeholder="建議分三部分寫：&#10;【本職挑戰任務 70%】具體要在工作中執行的階段任務與時間&#10;【向人學習 20%】請教對象、同儕回饋或定期討論頻率&#10;【課程進修 10%】搭配的院內外課程或自學教材" required></textarea>
+
     <label for="p_res">需要的協助或資源</label>
     <p class="hint">要申請訓練的話，請寫課程名稱與費用。</p>
     <details class="guide"><summary>怎麼寫？</summary><ul>
@@ -144,9 +235,11 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
     <div class="ex"><b>範例</b>：請主管每月保留 2 小時讓我和資訊室討論；試行期間需要單位同仁配合試用並給回饋。</div>
     </details>
     <textarea id="p_res" name="需要的協助或資源"></textarea>
+
     <label class="req" for="p_due">預計完成時間</label>
     <p class="hint">寫個大概的時間就好，多半設半年到一年。</p>
     <input id="p_due" name="預計完成時間" placeholder="例如：2027 年 6 月底、明年上半年" required>
+
     <label class="req" for="p_eval">學習成果評估：評估方式</label>
     <details class="guide"><summary>怎麼寫？</summary><ul>
       <li>寫清楚：用什麼標準判斷做到了、誰來看、什麼時候看。</li>
@@ -156,6 +249,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
     <div class="ex"><b>範例（教學 4 級）</b>：6 月底前完成 3 個教學單元，學員滿意度 4.5 分以上（滿分 5），前後測進步 20% 以上。<br><b>範例（數位創新 4 級）</b>：9 月前新流程正式上線，比較導入前後每週花在排程的時間。</div>
     </details>
     <textarea id="p_eval" name="評估方式" required></textarea>
+
     <label class="req" for="p_evid">學習成果評估：要蒐集的能力證據</label>
     <p class="hint">用什麼東西證明自己做到了，例如做出來的成果、教材、改善報告。</p>
     <details class="guide"><summary>怎麼寫？</summary><ul>
@@ -172,7 +266,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
 </form>
 
 <!-- ② 學習成效回饋 -->
-<form id="review" data-sheet="學習成效回饋" hidden>
+<form id="review" data-sheet="學習成效回饋" hidden novalidate>
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
@@ -190,7 +284,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
     </ul></details>
     <textarea id="r_reflect" name="學習省思" required></textarea>
     <label class="req">自評是否達成目標</label>
-    <div class="yn"><label><input type="radio" name="自評是否達成" value="是" required>是</label><label><input type="radio" name="自評是否達成" value="否">否</label></div>
+    <div class="yn" data-radio-group="自評是否達成"><label><input type="radio" name="自評是否達成" value="是" required>是</label><label><input type="radio" name="自評是否達成" value="否">否</label></div>
     <label class="req" for="r_self">說明</label>
     <p class="hint">選「是」請附佐證；選「否」請說明原因與調整方式。</p>
     <details class="guide"><summary>怎麼寫？</summary><ul>
@@ -204,7 +298,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
 </form>
 
 <!-- ③ 主管回饋 -->
-<form id="feedback" data-sheet="主管回饋" hidden>
+<form id="feedback" data-sheet="主管回饋" hidden novalidate>
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
@@ -216,7 +310,7 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
   <section class="card">
     <h2>主管回饋</h2>
     <label class="req">是否觀察到同仁達成目標</label>
-    <div class="yn"><label><input type="radio" name="主管是否觀察到達成" value="是" required>是</label><label><input type="radio" name="主管是否觀察到達成" value="否">否</label></div>
+    <div class="yn" data-radio-group="主管是否觀察到達成"><label><input type="radio" name="主管是否觀察到達成" value="是" required>是</label><label><input type="radio" name="主管是否觀察到達成" value="否">否</label></div>
     <label class="req" for="f_fb">主管回饋</label>
     <p class="hint">選「是」請寫觀察到的行為指標或工作成果；選「否」請給回饋與建議。</p>
     <details class="guide"><summary>怎麼寫？</summary><ul>
@@ -230,8 +324,8 @@ details.guide .ex{background:var(--card);border:1px dashed var(--line);border-ra
   <p class="msg" role="status"></p>
 </form>
 
-<!-- ③ 主管檢核表 -->
-<form id="check" data-sheet="IDP檢核表" hidden>
+<!-- ④ 主管檢核表 -->
+<form id="check" data-sheet="IDP檢核表" hidden novalidate>
   <section class="card">
     <h2>基本資料</h2>
     <div class="grid">
@@ -317,11 +411,19 @@ const CHECKS = [
   ['追蹤性','設定預計完成日期，能夠追蹤'],
   ['有效性','學習成果評估方式與能力證據，能夠判斷職能'],
 ];
-const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const nowTimeStr = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+};
 
 // 自評
 document.getElementById('selfEval').innerHTML = COMP.map((c,i) => `
-  <fieldset style="border:0;padding:0;margin:0 0 14px">
+  <fieldset data-radio-group="自評_${c.name}" data-label="職能自評「${c.name}」" style="border:0;padding:0;margin:0 0 14px">
     <legend><h3 style="margin:0">${i+1}. ${c.name}</h3></legend>
     <p class="def">${c.def}</p>
     <div class="levels">${c.lv.map((t,l) => `
@@ -333,82 +435,389 @@ document.getElementById('selfEval').innerHTML = COMP.map((c,i) => `
 // 目標設定（第 1 項必填，第 2 項選填）
 document.getElementById('goals').innerHTML = [1,2].map(n => `
   <div class="goal" data-n="${n}">
-    <p class="hint" style="font-weight:600">目標 ${n}${n===2?'（選填）':''}</p>
+    <p class="hint" style="font-weight:600;margin-top:0">目標 ${n}${n===2?'（選填）':''}</p>
     <div class="grid">
       <div><label class="${n===1?'req':''}" for="g${n}c">職能項目</label>
-        <select id="g${n}c" name="目標${n}_職能" ${n===1?'required':''}><option value="">請選擇</option>${COMP.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+        <select id="g${n}c" name="目標${n}_職能" ${n===1?'required':''}><option value="">請選擇</option>${COMP.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select></div>
       <div><label class="${n===1?'req':''}" for="g${n}l">目標級別</label>
         <select id="g${n}l" name="目標${n}_級別" ${n===1?'required':''}><option value="">請選擇</option>${[1,2,3,4,5].map(l=>`<option value="${l}">${l} ${LEVEL_NAMES[l]}</option>`).join('')}</select></div>
     </div>
     <label>行為指標</label>
     <div class="indicator" id="g${n}i">選好職能和級別後會自動帶出</div>
     <input type="hidden" id="g${n}h" name="目標${n}_行為指標">
+    <div class="goal-warn" id="g${n}w" hidden></div>
   </div>`).join('');
-[1,2].forEach(n => {
-  const c = document.getElementById(`g${n}c`), l = document.getElementById(`g${n}l`), out = document.getElementById(`g${n}i`);
-  const upd = () => {
-    const comp = COMP.find(x => x.name === c.value);
-    const t = comp && l.value ? comp.lv[l.value] : '';
-    out.textContent = t || '選好職能和級別後會自動帶出';
-    document.getElementById(`g${n}h`).value = t;
-  };
-  c.onchange = l.onchange = upd;
-});
 
 // 檢核表
 document.getElementById('checkRows').innerHTML = CHECKS.map(([d,t],i) => `
-  <tr><td><b>${d}</b></td><td>${i+1}. ${t}</td>
+  <tr data-radio-group="檢核_${d}" data-label="檢核項目「${d}」"><td><b>${d}</b></td><td>${i+1}. ${t}</td>
   <td class="yn" style="display:table-cell"><label><input type="radio" name="檢核_${d}" value="是" required>是</label><label><input type="radio" name="檢核_${d}" value="否">否</label></td></tr>`).join('');
 
 // 一個網址一份表單：/idp/ 自評與 IDP；?f=check 主管檢核表；?f=review 學習成效回饋；?f=feedback 主管回饋
+const params = new URLSearchParams(location.search);
 const PAGES = {
   plan:   ['共通職能自評與個人發展計畫（IDP）', '自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。'],
   review: ['IDP 學習成效回饋', '計畫執行一段時間後填寫，回顧這段時間的學習。'],
   feedback: ['IDP 主管回饋', '同仁交出學習成效回饋之後，主管針對同仁的目標達成情況填寫。'],
   check:  ['IDP 檢核表（主管填寫）', '同仁交出自評與 IDP 之後，主管用這份檢視計畫內容。'],
 };
-const page = PAGES[new URLSearchParams(location.search).get('f')] ? new URLSearchParams(location.search).get('f') : 'plan';
+const page = PAGES[params.get('f')] ? params.get('f') : 'plan';
+const activeForm = document.getElementById(page);
 document.querySelectorAll('form').forEach(f => f.hidden = f.id !== page);
 document.getElementById('title').textContent = document.title = PAGES[page][0];
 document.getElementById('subtitle').textContent = PAGES[page][1];
 
-// 草稿：存在這台裝置，送出後清掉
+// 預設今日日期與網址參數（?unit=...&boss=...）
+function applyDefaults(form) {
+  const today = todayStr();
+  form.querySelectorAll('input[type="date"]').forEach(el => { if (!el.value) el.value = today; });
+  const pUnit = params.get('unit'), pBoss = params.get('boss');
+  const unitEl = form.querySelector('[name="單位"]');
+  const bossEl = form.querySelector('[name="直屬主管姓名"],[name="主管姓名"]');
+  if (unitEl && pUnit) unitEl.value = pUnit;
+  if (bossEl && pBoss) bossEl.value = pBoss;
+}
+
+// 取得自評結果表
+function getSelfEvalMap() {
+  const map = {};
+  COMP.forEach(c => {
+    const checked = document.querySelector(`#plan input[name="自評_${CSS.escape(c.name)}"]:checked`);
+    if (checked) map[c.name] = Number(checked.value);
+  });
+  return map;
+}
+
+// 更新目標設定的選項標籤、防呆提醒、雙目標提示與「（三）計畫內容」參考條
+function syncGoalsAndRefs() {
+  if (page !== 'plan') return;
+  const selfMap = getSelfEvalMap();
+  const c1 = document.getElementById('g1c'), l1 = document.getElementById('g1l');
+  const c2 = document.getElementById('g2c'), l2 = document.getElementById('g2l');
+
+  // 更新職能下拉選項文字，附上目前自評級別（value 維持純職能名稱）
+  [c1, c2].forEach(sel => {
+    Array.from(sel.options).forEach(opt => {
+      if (!opt.value) return;
+      const lv = selfMap[opt.value];
+      opt.textContent = lv !== undefined ? `${opt.value}（目前自評：${lv} ${LEVEL_NAMES[lv]}）` : opt.value;
+    });
+  });
+
+  const refs = [];
+  [1, 2].forEach(n => {
+    const c = document.getElementById(`g${n}c`), l = document.getElementById(`g${n}l`);
+    const out = document.getElementById(`g${n}i`), hid = document.getElementById(`g${n}h`), warn = document.getElementById(`g${n}w`);
+    const comp = COMP.find(x => x.name === c.value);
+    const t = comp && l.value ? comp.lv[l.value] : '';
+    out.textContent = t || '選好職能和級別後會自動帶出';
+    hid.value = t;
+
+    warn.hidden = true;
+    warn.className = 'goal-warn';
+    const msgs = [];
+    if (n === 2 && c1.value && c2.value && c1.value === c2.value) {
+      warn.className = 'goal-warn err';
+      msgs.push('目標 2 與目標 1 選到同一項職能，請改選其他職能或留空。');
+    } else if (c.value && l.value && selfMap[c.value] !== undefined && Number(l.value) < selfMap[c.value]) {
+      msgs.push(`提醒：你剛才「${c.value}」自評為 ${selfMap[c.value]} ${LEVEL_NAMES[selfMap[c.value]]}，目標級別（${l.value} ${LEVEL_NAMES[l.value]}）低於自評，請確認是否選錯。`);
+    }
+    if (msgs.length) { warn.textContent = msgs.join(' '); warn.hidden = false; }
+
+    if (comp && l.value) {
+      refs.push(`<div class="goal-ref-item"><b>目標 ${n}｜${esc(c.value)} ${esc(l.value)} ${esc(LEVEL_NAMES[l.value])}</b>：${esc(t)}</div>`);
+    }
+  });
+
+  const refBody = document.getElementById('goalRefBody');
+  refBody.innerHTML = refs.length ? refs.join('') : '<span class="hint">請先在上方「（一）目標設定」選好職能與目標級別，這裡會自動顯示行為指標方便對照。</span>';
+
+  const hasGoal2 = Boolean(c2.value || l2.value);
+  document.querySelectorAll('[data-dual-tip]').forEach(el => { el.hidden = !hasGoal2; });
+}
+
+// 70 / 20 / 10 填寫模板按鈕
+const TEMPLATE_702010 = `【本職挑戰任務（約 70%）】\n1. \n2. \n\n【向有經驗的人學習（約 20%）】\n- \n\n【課程或自主進修（約 10%）】\n- `;
+document.getElementById('btnInsert702010').addEventListener('click', () => {
+  const ta = document.getElementById('p_plan');
+  if (!ta.value.trim()) {
+    ta.value = TEMPLATE_702010;
+  } else {
+    if (!confirm('欄位已有內容，要在現有內容下方附加 70 / 20 / 10 模板嗎？')) return;
+    ta.value = ta.value.replace(/\s+$/, '') + '\n\n' + TEMPLATE_702010;
+  }
+  ta.focus();
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+// 進度計算
+function updateProgress(form) {
+  const requiredRadios = new Set();
+  form.querySelectorAll('input[type="radio"][required]').forEach(r => requiredRadios.add(r.name));
+  const requiredFields = Array.from(form.querySelectorAll('input[required]:not([type="radio"]), select[required], textarea[required]'));
+
+  let total = requiredRadios.size + requiredFields.length;
+  let done = 0;
+  requiredRadios.forEach(name => {
+    if (form.querySelector(`input[type="radio"][name="${CSS.escape(name)}"]:checked`)) done++;
+  });
+  requiredFields.forEach(el => { if (el.value.trim()) done++; });
+
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progText').textContent = `必填進度：${done} / ${total}（${pct}%）`;
+  document.getElementById('progFill').style.width = `${pct}%`;
+}
+
+// 留底摘要渲染與複製文字
 const KEY = id => 'idp-draft-' + id;
+const LAST_KEY = id => 'idp-last-submitted-' + id;
+let currentReceipt = null;
+
+function formatReceiptText(rec) {
+  const lines = [`【${rec.title}】`, `送出時間：${rec.submittedAt}`, ''];
+  for (const [k, v] of Object.entries(rec.data)) {
+    if (k === '_sheet' || !String(v ?? '').trim()) continue;
+    let display = v;
+    if (k.startsWith('自評_') && LEVEL_NAMES[Number(v)]) display = `${v} ${LEVEL_NAMES[Number(v)]}`;
+    if ((k === '目標1_級別' || k === '目標2_級別') && LEVEL_NAMES[Number(v)]) display = `${v} ${LEVEL_NAMES[Number(v)]}`;
+    lines.push(`${k}：${display}`);
+  }
+  return lines.join('\n');
+}
+
+function showReceipt(rec, isHistory = false) {
+  currentReceipt = rec;
+  document.getElementById('receiptTitle').textContent = isHistory ? '上次送出留底（本裝置紀錄）' : '已送出，以下為本次填寫留底';
+  document.getElementById('receiptTime').textContent = `紀錄時間：${rec.submittedAt}`;
+  const body = document.getElementById('receiptBody');
+  const rows = [];
+  for (const [k, v] of Object.entries(rec.data)) {
+    if (k === '_sheet' || !String(v ?? '').trim()) continue;
+    let display = v;
+    if (k.startsWith('自評_') && LEVEL_NAMES[Number(v)]) display = `${v} ${LEVEL_NAMES[Number(v)]}`;
+    if ((k === '目標1_級別' || k === '目標2_級別') && LEVEL_NAMES[Number(v)]) display = `${v} ${LEVEL_NAMES[Number(v)]}`;
+    rows.push(`<div class="receipt-row"><div class="receipt-k">${esc(k)}</div><div class="receipt-v">${esc(display)}</div></div>`);
+  }
+  body.innerHTML = rows.join('');
+  document.getElementById('receiptMsg').textContent = '';
+  document.getElementById('receiptCard').hidden = false;
+  activeForm.hidden = true;
+  document.getElementById('statusBar').hidden = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function hideReceipt() {
+  document.getElementById('receiptCard').hidden = true;
+  activeForm.hidden = false;
+  document.getElementById('statusBar').hidden = false;
+  refreshLastBtn();
+}
+
+function refreshLastBtn() {
+  let hasLast = false;
+  try { hasLast = Boolean(localStorage.getItem(LAST_KEY(page))); } catch {}
+  document.getElementById('btnViewLast').hidden = !hasLast;
+}
+
+document.getElementById('btnViewLast').addEventListener('click', () => {
+  try {
+    const rec = JSON.parse(localStorage.getItem(LAST_KEY(page)) || 'null');
+    if (rec) showReceipt(rec, true);
+  } catch {}
+});
+
+document.getElementById('btnPrintReceipt').addEventListener('click', () => window.print());
+
+document.getElementById('btnCopyReceipt').addEventListener('click', async () => {
+  if (!currentReceipt) return;
+  const text = formatReceiptText(currentReceipt);
+  const msg = document.getElementById('receiptMsg');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.className = 'msg ok'; msg.textContent = '已複製完整內容到剪貼簿。';
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    msg.className = 'msg ok'; msg.textContent = '已複製完整內容到剪貼簿。';
+  }
+});
+
+document.getElementById('btnResendReceipt').addEventListener('click', async () => {
+  if (!currentReceipt) return;
+  const btn = document.getElementById('btnResendReceipt');
+  const msg = document.getElementById('receiptMsg');
+  if (!confirm('確定要將這份留底內容重新送出一次到試算表嗎？')) return;
+  btn.disabled = true; btn.textContent = '重新送出中⋯';
+  msg.className = 'msg'; msg.textContent = '';
+  try {
+    await fetch(ENDPOINT, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(currentReceipt.data) });
+    msg.className = 'msg ok'; msg.textContent = `已於 ${nowTimeStr()} 重新送出。`;
+  } catch {
+    msg.className = 'msg err'; msg.textContent = '重新送出失敗，請檢查網路連線後再試。';
+  } finally {
+    btn.disabled = false; btn.textContent = '重新送出這份內容';
+  }
+});
+
+document.getElementById('btnNewForm').addEventListener('click', () => {
+  hideReceipt();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+document.getElementById('btnClearDraft').addEventListener('click', () => {
+  if (!confirm('確定要清除目前填寫的草稿並重新填寫嗎？')) return;
+  try { localStorage.removeItem(KEY(page)); } catch {}
+  activeForm.reset();
+  clearValidationStyles(activeForm);
+  applyDefaults(activeForm);
+  syncGoalsAndRefs();
+  updateProgress(activeForm);
+  document.getElementById('draftText').textContent = '已清除草稿';
+});
+
+// 友善驗證：清除與檢查
+function clearValidationStyles(form) {
+  form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  form.querySelectorAll('.invalid-group').forEach(el => el.classList.remove('invalid-group'));
+  form.querySelectorAll('.field-err').forEach(el => el.remove());
+}
+
+function getFieldLabel(form, el) {
+  if (el.id) {
+    const lbl = form.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+    if (lbl) return lbl.textContent.trim();
+  }
+  return el.name || '必填欄位';
+}
+
+function validateForm(form) {
+  clearValidationStyles(form);
+  const missing = [];
+  const checkedGroups = new Set();
+
+  const elements = Array.from(form.querySelectorAll('input, select, textarea'));
+  for (const el of elements) {
+    if (!el.required) continue;
+    if (el.type === 'radio') {
+      if (checkedGroups.has(el.name)) continue;
+      checkedGroups.add(el.name);
+      if (!form.querySelector(`input[type="radio"][name="${CSS.escape(el.name)}"]:checked`)) {
+        const grp = form.querySelector(`[data-radio-group="${CSS.escape(el.name)}"]`) || el.closest('.yn') || el.parentElement;
+        if (grp) grp.classList.add('invalid-group');
+        const label = (grp && grp.dataset.label) || el.name;
+        missing.push({ el: grp || el, focusEl: el, label });
+      }
+    } else if (!el.value.trim()) {
+      el.classList.add('invalid');
+      const p = document.createElement('div');
+      p.className = 'field-err';
+      p.textContent = '此欄為必填';
+      el.insertAdjacentElement('afterend', p);
+      missing.push({ el, focusEl: el, label: getFieldLabel(form, el) });
+    }
+  }
+
+  if (form.id === 'plan') {
+    const c1 = form.querySelector('#g1c').value, c2 = form.querySelector('#g2c').value, l2 = form.querySelector('#g2l').value;
+    if (Boolean(c2) !== Boolean(l2)) {
+      const target = !c2 ? form.querySelector('#g2c') : form.querySelector('#g2l');
+      target.classList.add('invalid');
+      missing.push({ el: target, focusEl: target, label: '目標 2（職能項目與級別需一起填，或兩者都留空）' });
+    } else if (c1 && c2 && c1 === c2) {
+      const target = form.querySelector('#g2c');
+      target.classList.add('invalid');
+      missing.push({ el: target, focusEl: target, label: '目標 2（不可與目標 1 選擇同一項職能）' });
+    }
+  }
+  return missing;
+}
+
+// 初始化表單：草稿還原、事件綁定與送出
 document.querySelectorAll('form').forEach(f => {
+  applyDefaults(f);
   try {
     const d = JSON.parse(localStorage.getItem(KEY(f.id)) || '{}');
     for (const [k,v] of Object.entries(d)) {
       f.querySelectorAll(`[name="${CSS.escape(k)}"]`).forEach(el => {
-        if (el.type === 'radio') el.checked = el.value === v; else el.value = v;
+        if (el.type === 'radio') el.checked = el.value === v;
+        else if (v !== '') el.value = v;
       });
     }
-    f.querySelectorAll('select').forEach(s => s.dispatchEvent(new Event('change')));
   } catch {}
-  f.addEventListener('input', () => { try { localStorage.setItem(KEY(f.id), JSON.stringify(Object.fromEntries(new FormData(f)))); } catch {} });
-  f.addEventListener('change', () => { try { localStorage.setItem(KEY(f.id), JSON.stringify(Object.fromEntries(new FormData(f)))); } catch {} });
+  applyDefaults(f);
+
+  const onEdit = (e) => {
+    try {
+      localStorage.setItem(KEY(f.id), JSON.stringify(Object.fromEntries(new FormData(f))));
+      if (f.id === page) document.getElementById('draftText').textContent = `已自動暫存（${nowTimeStr()}）`;
+    } catch {}
+    if (e && e.target) {
+      e.target.classList.remove('invalid');
+      if (e.target.nextElementSibling && e.target.nextElementSibling.classList.contains('field-err')) {
+        e.target.nextElementSibling.remove();
+      }
+      const grp = e.target.closest('.invalid-group');
+      if (grp) grp.classList.remove('invalid-group');
+    }
+    if (f.id === 'plan') syncGoalsAndRefs();
+    if (f.id === page) updateProgress(f);
+  };
+
+  f.addEventListener('input', onEdit);
+  f.addEventListener('change', onEdit);
 
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = f.querySelector('.msg'), btn = f.querySelector('.submit');
     msg.className = 'msg'; msg.textContent = '';
-    // 目標 2 只填一半
-    if (f.id === 'plan') {
-      const c2 = f.querySelector('#g2c').value, l2 = f.querySelector('#g2l').value;
-      if (!!c2 !== !!l2) { msg.className = 'msg err'; msg.textContent = '目標 2 的職能項目和級別要一起填，或兩個都空著。'; return; }
+
+    if (f.id === 'plan') syncGoalsAndRefs();
+    const missing = validateForm(f);
+    if (missing.length) {
+      const first = missing[0];
+      msg.className = 'msg err';
+      msg.textContent = missing.length === 1
+        ? `尚有必填項目未完成：${first.label}`
+        : `尚有 ${missing.length} 個項目未完成（第一項：${first.label}），已為你捲動到該處。`;
+      first.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { first.focusEl.focus({ preventScroll: true }); } catch {}
+      return;
     }
+
     if (!ENDPOINT) { msg.className = 'msg err'; msg.textContent = '表單還沒接上試算表，請通知承辦人。'; return; }
-    const data = { _sheet: f.dataset.sheet, ...Object.fromEntries(new FormData(f)) };    btn.disabled = true; btn.textContent = '送出中⋯';
+    const data = { _sheet: f.dataset.sheet, ...Object.fromEntries(new FormData(f)) };
+    btn.disabled = true; btn.textContent = '送出中⋯';
     try {
-      // text/plain 避開 CORS 預檢；no-cors 讀不到回應，送出沒丟錯就當成功
+      // text/plain 避開 CORS 預檢；no-cors 讀不到回應，同步保存本機留底供使用者備份或補送
       await fetch(ENDPOINT, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) });
-      msg.className = 'msg ok'; msg.textContent = '送出了，謝謝！';
-      try { localStorage.removeItem(KEY(f.id)); } catch {}
-      f.reset(); f.querySelectorAll('select').forEach(s => s.dispatchEvent(new Event('change')));
+      const rec = {
+        title: PAGES[f.id][0],
+        submittedAt: `${todayStr()} ${nowTimeStr()}`,
+        data
+      };
+      try {
+        localStorage.setItem(LAST_KEY(f.id), JSON.stringify(rec));
+        localStorage.removeItem(KEY(f.id));
+      } catch {}
+      f.reset();
+      clearValidationStyles(f);
+      applyDefaults(f);
+      if (f.id === 'plan') syncGoalsAndRefs();
+      updateProgress(f);
+      document.getElementById('draftText').textContent = '草稿會自動暫存於本裝置，中斷可稍後再填';
+      showReceipt(rec, false);
     } catch (err) {
       msg.className = 'msg err'; msg.textContent = '送不出去，請檢查網路後再試一次（填的內容還在）。';
-    } finally { btn.disabled = false; btn.textContent = '送出'; }
+    } finally {
+      btn.disabled = false; btn.textContent = '送出';
+    }
   });
 });
+
+syncGoalsAndRefs();
+updateProgress(activeForm);
+refreshLastBtn();
 </script>
 </body>
 </html>
