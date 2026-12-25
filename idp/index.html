@@ -86,6 +86,38 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
 .receipt-v{white-space:pre-wrap;word-break:break-word;margin-top:2px}
 .notice-banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
 
+/* 導覽與進度表介面 */
+.top-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.top-nav a{text-decoration:none}
+.top-nav .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dash-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dash-controls select{width:auto;min-width:110px;padding:6px 10px}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.step-item{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+.step-item.done{border-color:var(--accent);background:var(--accent-soft)}
+.step-item.curr{border-color:var(--warn);background:var(--warn-soft)}
+.step-num{font-size:.8rem;color:var(--muted);font-weight:700}
+.step-name{font-weight:700;margin:2px 0}
+.step-sub{font-size:.82rem;color:var(--muted)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.badge.ok{background:var(--accent-soft);color:var(--accent)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.badge.muted{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0 14px}
+.kpi-box{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center;background:var(--bg)}
+.kpi-num{font-size:1.35rem;font-weight:700;color:var(--accent)}
+.kpi-lbl{font-size:.82rem;color:var(--muted)}
+.timeline{display:grid;gap:8px;margin-top:8px}
+.tl-item{border-left:3px solid var(--accent);background:var(--bg);border-radius:0 6px 6px 0;padding:8px 12px}
+.tl-meta{font-size:.82rem;color:var(--muted);margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+.inline-actions{display:flex;gap:6px;flex-wrap:wrap}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type="range"]{flex:1;padding:0}
+.range-val{min-width:44px;text-align:right;font-weight:700;color:var(--accent)}
+
 @media print{
   body{background:#fff;color:#000}
   main{max-width:none;padding:0}
@@ -98,6 +130,11 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
 <main>
 <h1 id="title">共通職能自評與個人發展計畫（IDP）</h1>
 <p class="hint" id="subtitle">自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。</p>
+
+<nav class="top-nav no-print" id="topNav">
+  <a class="btn" id="navPlan" href="?f=plan">填寫 IDP 表單</a>
+  <a class="btn" id="navProgress" href="?f=progress">我的進度表／主管總覽</a>
+</nav>
 
 <!-- 頂部進度與自動暫存狀態列 -->
 <div class="status-bar no-print" id="statusBar">
@@ -131,7 +168,94 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
     <button type="button" class="btn primary" id="btnPrintReceipt">列印／存成 PDF</button>
     <button type="button" class="btn" id="btnCopyReceipt">一鍵複製完整內容</button>
     <button type="button" class="btn" id="btnResendReceipt">重新送出這份內容</button>
+    <a class="btn" href="?f=progress" style="text-decoration:none">查看我的進度表</a>
     <button type="button" class="btn" id="btnNewForm">返回填寫新表單</button>
+  </div>
+</section>
+
+<!-- ⑤ 個人進度表／主管總覽（Email OTP 驗證後顯示） -->
+<section id="progressView" hidden>
+  <!-- 登入卡片 -->
+  <section class="card" id="otpLoginCard">
+    <h2>驗證身分以查看進度表</h2>
+    <p class="hint">為保護個人自評與計畫內容，同仁驗證後僅能查看自己的進度表；主管驗證後可查看全體同仁進度總覽。</p>
+    <div id="otpStep1">
+      <label class="req" for="otpIdentifier">員工編號或 Email</label>
+      <input id="otpIdentifier" placeholder="請輸入您的員工編號（或人員名冊中的 Email）" autocomplete="username">
+      <div style="margin-top:10px">
+        <button type="button" class="btn primary" id="btnRequestOtp">寄送 6 位數登入驗證碼</button>
+      </div>
+    </div>
+    <div id="otpStep2" hidden style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+      <p class="hint" id="otpSentHint" style="color:var(--accent);font-weight:600"></p>
+      <label class="req" for="otpCode">輸入 6 位數驗證碼</label>
+      <input id="otpCode" inputmode="numeric" maxlength="6" placeholder="例如：123456" autocomplete="one-time-code">
+      <div class="inline-actions" style="margin-top:10px">
+        <button type="button" class="btn primary" id="btnVerifyOtp">驗證並進入進度表</button>
+        <button type="button" class="btn" id="btnResendOtp">重新寄送驗證碼</button>
+      </div>
+    </div>
+    <p class="msg" id="otpMsg" role="status"></p>
+  </section>
+
+  <!-- 同仁個人進度表 -->
+  <div id="staffDashboard" hidden>
+    <section class="card">
+      <div class="dash-head">
+        <div>
+          <h2 id="staffHeading" style="margin:0">我的 IDP 進度表</h2>
+          <p class="hint" id="staffSub" style="margin:.2rem 0 0"></p>
+        </div>
+        <div class="dash-controls no-print">
+          <select id="staffYearSel" aria-label="選擇計畫年度"></select>
+          <button type="button" class="btn" id="btnStaffRefresh">重新整理</button>
+          <button type="button" class="btn danger" id="btnStaffLogout">登出</button>
+        </div>
+      </div>
+      <div id="staffContent"></div>
+    </section>
+  </div>
+
+  <!-- 主管總覽進度表 -->
+  <div id="managerDashboard" hidden>
+    <section class="card">
+      <div class="dash-head">
+        <div>
+          <h2 style="margin:0">主管總覽：全體同仁 IDP 進度表</h2>
+          <p class="hint" id="mgrSub" style="margin:.2rem 0 0"></p>
+        </div>
+        <div class="dash-controls no-print">
+          <select id="mgrYearSel" aria-label="選擇計畫年度"></select>
+          <select id="mgrStatusSel" aria-label="篩選狀態">
+            <option value="">全部狀態</option>
+            <option value="待主管檢核">待主管檢核</option>
+            <option value="待主管回饋">待主管回饋</option>
+            <option value="執行中">執行中</option>
+            <option value="未填寫">未填寫</option>
+            <option value="已完成">已完成</option>
+          </select>
+          <button type="button" class="btn" id="btnMgrRefresh">重新整理</button>
+          <button type="button" class="btn danger" id="btnMgrLogout">登出</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="mgrKpi"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>同仁</th><th>狀態</th><th>目標設定</th><th>最新進度</th><th>最後更新</th><th class="no-print">操作</th></tr>
+          </thead>
+          <tbody id="mgrTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="mgrDetailCard" hidden>
+      <div class="dash-head">
+        <h2 id="mgrDetailTitle" style="margin:0">同仁明細</h2>
+        <button type="button" class="btn no-print" id="btnCloseMgrDetail">關閉明細</button>
+      </div>
+      <div id="mgrDetailBody"></div>
+    </section>
   </div>
 </section>
 
@@ -154,6 +278,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
       <div><label class="req" for="p_year">計畫年度</label><input id="p_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="p_name">姓名</label><input id="p_name" name="姓名" required></div>
       <div><label class="req" for="p_empno">員工編號</label><input id="p_empno" name="員工編號" required></div>
+      <div><label class="req" for="p_email">Email</label><input id="p_email" type="email" name="Email" placeholder="接收進度表登入驗證碼用" required></div>
       <div><label class="req" for="p_unit">單位</label><input id="p_unit" name="單位" value="復健部" required></div>
       <div><label class="req" for="p_title">職稱</label><input id="p_title" name="職稱" placeholder="例如：職能治療師" required></div>
       <div><label class="req" for="p_boss">直屬主管姓名</label><input id="p_boss" name="直屬主管姓名" value="廖書毅" required></div>
@@ -214,6 +339,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
     <div class="grid">
       <div><label class="req" for="r_year">計畫年度</label><input id="r_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="r_name">姓名</label><input id="r_name" name="姓名" required></div>
+      <div><label class="req" for="r_empno">員工編號</label><input id="r_empno" name="員工編號" required></div>
       <div><label class="req" for="r_date">填寫日期</label><input id="r_date" type="date" name="填寫日期" required></div>
     </div>
   </section>
@@ -248,6 +374,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
       <div><label class="req" for="f_year">計畫年度</label><input id="f_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="f_boss">主管姓名</label><input id="f_boss" name="主管姓名" value="廖書毅" required></div>
       <div><label class="req" for="f_name">同仁姓名</label><input id="f_name" name="同仁姓名" required></div>
+      <div><label class="req" for="f_empno">員工編號</label><input id="f_empno" name="員工編號" required></div>
       <div><label class="req" for="f_date">填寫日期</label><input id="f_date" type="date" name="填寫日期" required></div>
     </div>
   </section>
@@ -276,6 +403,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
       <div><label class="req" for="c_year">計畫年度</label><input id="c_year" name="計畫年度" inputmode="numeric" required></div>
       <div><label class="req" for="c_boss">主管姓名</label><input id="c_boss" name="主管姓名" value="廖書毅" required></div>
       <div><label class="req" for="c_name">同仁姓名</label><input id="c_name" name="同仁姓名" required></div>
+      <div><label class="req" for="c_empno">員工編號</label><input id="c_empno" name="員工編號" required></div>
       <div><label class="req" for="c_date">檢核日期</label><input id="c_date" type="date" name="檢核日期" required></div>
     </div>
   </section>
@@ -473,30 +601,36 @@ document.getElementById('checkRows').innerHTML = CHECKS.map(([d,t],i) => `
   <tr data-radio-group="檢核_${d}" data-label="檢核項目「${d}」"><td><b>${d}</b></td><td>${i+1}. ${t}</td>
   <td class="yn" style="display:table-cell"><label><input type="radio" name="檢核_${d}" value="是" required>是</label><label><input type="radio" name="檢核_${d}" value="否">否</label></td></tr>`).join('');
 
-// 一個網址一份表單：/idp/ 自評與 IDP；?f=check 主管檢核表；?f=review 學習成效回饋；?f=feedback 主管回饋
+// 一個網址一份表單：/idp/ 自評與 IDP；?f=progress 進度表；?f=check 主管檢核表；?f=review 學習成效回饋；?f=feedback 主管回饋
 const params = new URLSearchParams(location.search);
 const PAGES = {
-  plan:   ['共通職能自評與個人發展計畫（IDP）', '自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。'],
-  review: ['IDP 學習成效回饋', '計畫執行一段時間後填寫，回顧這段時間的學習。'],
+  plan:     ['共通職能自評與個人發展計畫（IDP）', '自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。'],
+  progress: ['IDP 個人進度表與主管總覽', '透過 Email 一次性驗證碼登入。同仁僅能檢視與更新自己的進度，主管可檢視全體同仁總覽。'],
+  review:   ['IDP 學習成效回饋', '計畫執行一段時間後填寫，回顧這段時間的學習。'],
   feedback: ['IDP 主管回饋', '同仁交出學習成效回饋之後，主管針對同仁的目標達成情況填寫。'],
-  check:  ['IDP 檢核表（主管填寫）', '同仁交出自評與 IDP 之後，主管用這份檢視計畫內容。'],
+  check:    ['IDP 檢核表（主管填寫）', '同仁交出自評與 IDP 之後，主管用這份檢視計畫內容。'],
 };
 const page = PAGES[params.get('f')] ? params.get('f') : 'plan';
-const activeForm = document.getElementById(page);
+const activeForm = page === 'progress' ? null : document.getElementById(page);
 document.querySelectorAll('form').forEach(f => f.hidden = f.id !== page);
+document.getElementById('progressView').hidden = page !== 'progress';
+document.getElementById('statusBar').hidden = page === 'progress';
+document.getElementById('navPlan').classList.toggle('active', page === 'plan');
+document.getElementById('navProgress').classList.toggle('active', page === 'progress');
 document.getElementById('title').textContent = document.title = PAGES[page][0];
 document.getElementById('subtitle').textContent = PAGES[page][1];
 
-// 預設今日日期、計畫年度與網址參數（?unit=...&boss=...&emp=...&year=...）
+// 預設今日日期、計畫年度與網址參數（?unit=...&boss=...&emp=...&empno=...&year=...）
 function applyDefaults(form) {
   const today = todayStr();
   const thisYear = String(new Date().getFullYear());
   form.querySelectorAll('input[type="date"]').forEach(el => { if (!el.value) el.value = today; });
-  const pYear = params.get('year'), pUnit = params.get('unit'), pBoss = params.get('boss'), pEmp = params.get('emp');
+  const pYear = params.get('year'), pUnit = params.get('unit'), pBoss = params.get('boss'), pEmp = params.get('emp'), pEmpno = params.get('empno');
   const yearEl = form.querySelector('[name="計畫年度"]');
   const unitEl = form.querySelector('[name="單位"]');
   const bossEl = form.querySelector('[name="直屬主管姓名"],[name="主管姓名"]');
-  const empEl = form.querySelector('[name="同仁姓名"]');
+  const empEl = form.querySelector('[name="同仁姓名"],[name="姓名"]');
+  const empnoEl = form.querySelector('[name="員工編號"]');
   if (yearEl) {
     if (pYear) yearEl.value = pYear;
     else if (!yearEl.value) yearEl.value = thisYear;
@@ -504,6 +638,7 @@ function applyDefaults(form) {
   if (unitEl && pUnit) unitEl.value = pUnit;
   if (bossEl && pBoss) bossEl.value = pBoss;
   if (empEl && pEmp) empEl.value = pEmp;
+  if (empnoEl && pEmpno) empnoEl.value = pEmpno;
 }
 
 // 取得自評結果表
@@ -910,8 +1045,409 @@ document.querySelectorAll('form').forEach(f => {
 });
 
 syncGoalsAndRefs();
-updateProgress(activeForm);
-refreshLastBtn();
+if (activeForm) {
+  updateProgress(activeForm);
+  refreshLastBtn();
+}
+
+// =========================================================
+// ⑤ 個人進度表與主管總覽（Email OTP 驗證 + 後端權限隔離）
+// =========================================================
+const SESS_KEY = 'idp-progress-session-v1';
+let progressSession = null;
+let mgrRecordsCache = [];
+
+function loadSession() {
+  try {
+    const raw = sessionStorage.getItem(SESS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function saveSession(s) {
+  progressSession = s;
+  try {
+    if (s) sessionStorage.setItem(SESS_KEY, JSON.stringify(s));
+    else sessionStorage.removeItem(SESS_KEY);
+  } catch {}
+}
+
+async function apiPost(payload) {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+  const text = await res.text();
+  try { return JSON.parse(text); }
+  catch { throw new Error('伺服器回應格式異常，請確認 Apps Script 已重新部署為最新版本。'); }
+}
+
+function statusBadge(status) {
+  const cls = status === '已完成' ? 'ok'
+    : (status === '待主管檢核' || status === '待主管回饋') ? 'warn'
+    : status === '未填寫' ? 'err' : 'muted';
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+
+function renderGoalSummary(plan, n) {
+  if (!plan || !plan[`目標${n}_職能`]) return '';
+  const lv = plan[`目標${n}_級別`];
+  const lvName = LEVEL_NAMES[Number(lv)] || '';
+  return `目標 ${n}：${plan[`目標${n}_職能`]} ${lv} ${lvName}`.trim();
+}
+
+function renderRecordDetailHtml(rec, allowCheckin) {
+  const plan = rec.plan;
+  const step1Done = Boolean(plan);
+  const step2Done = Boolean(rec.check);
+  const step3Done = Boolean(rec.review);
+  const step4Done = Boolean(rec.feedback);
+
+  const stepperHtml = `
+    <div class="stepper">
+      <div class="step-item ${step1Done ? 'done' : 'curr'}">
+        <div class="step-num">STEP 1</div>
+        <div class="step-name">自評與 IDP</div>
+        <div class="step-sub">${step1Done ? esc(plan['填寫日期'] || plan['送出時間'] || '已提交') : '尚未填寫'}</div>
+      </div>
+      <div class="step-item ${step2Done ? 'done' : (step1Done ? 'curr' : '')}">
+        <div class="step-num">STEP 2</div>
+        <div class="step-name">主管檢核</div>
+        <div class="step-sub">${step2Done ? esc(rec.check['檢核日期'] || rec.check['送出時間'] || '已檢核') : (step1Done ? '等待主管檢核' : '待進行')}</div>
+      </div>
+      <div class="step-item ${step3Done ? 'done' : (step2Done ? 'curr' : '')}">
+        <div class="step-num">STEP 3</div>
+        <div class="step-name">執行與成效回饋</div>
+        <div class="step-sub">${step3Done ? esc(rec.review['填寫日期'] || '已提交回饋') : (step2Done ? `最新進度 ${rec.latestProgress1}%` : '待進行')}</div>
+      </div>
+      <div class="step-item ${step4Done ? 'done' : (step3Done ? 'curr' : '')}">
+        <div class="step-num">STEP 4</div>
+        <div class="step-name">主管最終回饋</div>
+        <div class="step-sub">${step4Done ? esc(rec.feedback['填寫日期'] || '已完成') : (step3Done ? '等待主管回饋' : '待進行')}</div>
+      </div>
+    </div>`;
+
+  if (!plan) {
+    return `${stepperHtml}
+      <div class="notice-banner">
+        ${esc(rec.year)} 年度尚未找到 IDP 紀錄。${allowCheckin ? ` <a href="?f=plan&year=${encodeURIComponent(rec.year)}" style="font-weight:700;color:inherit">點此前往填寫本年度 IDP</a>` : ''}
+      </div>`;
+  }
+
+  const hasGoal2 = Boolean(plan['目標2_職能']);
+  const p1 = Number(rec.latestProgress1 || 0);
+  const p2 = rec.latestProgress2 == null ? 0 : Number(rec.latestProgress2);
+
+  const goalsHtml = [1, ...(hasGoal2 ? [2] : [])].map(n => {
+    const pct = n === 1 ? p1 : p2;
+    const title = renderGoalSummary(plan, n);
+    const ind = plan[`目標${n}_行為指標`] || '';
+    return `
+      <div class="goal-block">
+        <div class="goal-block-head" style="justify-content:space-between">
+          <span>${esc(title)}</span>
+          <span>目前進度：${pct}%</span>
+        </div>
+        ${ind ? `<p class="hint" style="margin:.2rem 0 .5rem">行為指標：${esc(ind)}</p>` : ''}
+        <div class="prog-track" aria-hidden="true"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+
+  const checkinFormHtml = allowCheckin ? `
+    <div class="goal-block no-print" style="background:var(--bg)">
+      <div class="goal-block-head">回報最新執行進度</div>
+      <form id="checkinForm">
+        <label for="ciP1">目標 1 目前進度</label>
+        <div class="range-row">
+          <input id="ciP1" type="range" min="0" max="100" step="5" value="${p1}">
+          <span class="range-val" id="ciP1Val">${p1}%</span>
+        </div>
+        ${hasGoal2 ? `
+        <label for="ciP2">目標 2 目前進度</label>
+        <div class="range-row">
+          <input id="ciP2" type="range" min="0" max="100" step="5" value="${p2}">
+          <span class="range-val" id="ciP2Val">${p2}%</span>
+        </div>` : ''}
+        <label class="req" for="ciNote">本次執行紀錄、階段成果或需要協助的卡點</label>
+        <textarea id="ciNote" placeholder="例如：已完成第 1 階段流程盤點，預計下月找資訊室討論工具評估。" required></textarea>
+        <div style="margin-top:8px">
+          <button type="submit" class="btn primary" id="btnSaveCheckin">儲存進度更新</button>
+        </div>
+        <p class="msg" id="ciMsg" role="status"></p>
+      </form>
+    </div>` : '';
+
+  const timelineHtml = rec.checkins && rec.checkins.length
+    ? `<div class="timeline">${rec.checkins.map(ci => `
+        <div class="tl-item">
+          <div class="tl-meta">
+            <span>${esc(ci['送出時間'])}</span>
+            <span>目標 1：<b>${esc(ci['目標1_進度'] || '0')}%</b></span>
+            ${ci['目標2_進度'] !== '' ? `<span>目標 2：<b>${esc(ci['目標2_進度'])}%</b></span>` : ''}
+          </div>
+          <div class="receipt-v">${esc(ci['執行紀錄與卡點'])}</div>
+        </div>`).join('')}</div>`
+    : '<p class="hint">尚無期中進度更新紀錄。</p>';
+
+  const planDetailRows = [
+    ['選擇職能原因', plan['選擇職能原因']],
+    ['對個人的效益', plan['效益_個人']],
+    ['對組織的效益', plan['效益_組織']],
+    ['計畫內容', plan['計畫內容']],
+    ['需要的協助或資源', plan['需要的協助或資源']],
+    ['預計完成時間', plan['預計完成時間']],
+    ['評估方式', plan['評估方式']],
+    ['能力證據', plan['能力證據']],
+  ].filter(([, v]) => v).map(([k, v]) => `<div class="receipt-row"><div class="receipt-k">${esc(k)}</div><div class="receipt-v">${esc(v)}</div></div>`).join('');
+
+  const checkHtml = rec.check
+    ? `<div class="receipt-dl">
+        <div class="receipt-row"><div class="receipt-k">檢核日期與主管</div><div class="receipt-v">${esc(rec.check['檢核日期'] || rec.check['送出時間'])}（${esc(rec.check['主管姓名'] || '')}）</div></div>
+        <div class="receipt-row"><div class="receipt-k">七項檢核結果</div><div class="receipt-v">${CHECKS.map(([d]) => `${d}：${rec.check['檢核_' + d] || '未填'}`).join(' ｜ ')}</div></div>
+        <div class="receipt-row"><div class="receipt-k">可學習之處 1</div><div class="receipt-v">${esc(rec.check['可學習之處1'])}</div></div>
+        <div class="receipt-row"><div class="receipt-k">可學習之處 2</div><div class="receipt-v">${esc(rec.check['可學習之處2'])}</div></div>
+        <div class="receipt-row"><div class="receipt-k">可更好之處</div><div class="receipt-v">${esc(rec.check['可更好之處'])}</div></div>
+      </div>`
+    : '<p class="hint">主管尚未提交 IDP 檢核表。</p>';
+
+  const reviewLink = `?f=review&year=${encodeURIComponent(rec.year)}&emp=${encodeURIComponent(rec.name)}&empno=${encodeURIComponent(rec.empno)}`;
+  const reviewHtml = rec.review
+    ? `<div class="receipt-dl">
+        <div class="receipt-row"><div class="receipt-k">自評是否達成目標</div><div class="receipt-v">${esc(rec.review['自評是否達成'])}（${esc(rec.review['填寫日期'] || '')}）</div></div>
+        <div class="receipt-row"><div class="receipt-k">學習省思</div><div class="receipt-v">${esc(rec.review['學習省思'])}</div></div>
+        <div class="receipt-row"><div class="receipt-k">自評說明</div><div class="receipt-v">${esc(rec.review['自評說明'])}</div></div>
+      </div>`
+    : `<p class="hint">尚未填寫學習成效回饋。${allowCheckin ? ` <a href="${reviewLink}">前往填寫學習成效回饋</a>` : ''}</p>`;
+
+  const feedbackHtml = rec.feedback
+    ? `<div class="receipt-dl">
+        <div class="receipt-row"><div class="receipt-k">主管觀察是否達成</div><div class="receipt-v">${esc(rec.feedback['主管是否觀察到達成'])}（${esc(rec.feedback['填寫日期'] || '')}）</div></div>
+        <div class="receipt-row"><div class="receipt-k">主管回饋</div><div class="receipt-v">${esc(rec.feedback['主管回饋'])}</div></div>
+      </div>`
+    : '<p class="hint">主管尚未提交最終回饋。</p>';
+
+  return `
+    ${stepperHtml}
+    <h3>目標進度</h3>
+    ${goalsHtml}
+    ${checkinFormHtml}
+    <h3>進度更新時間軸</h3>
+    ${timelineHtml}
+    <details class="guide" style="margin-top:14px"><summary>展開完整 IDP 計畫內容</summary>
+      <div class="receipt-dl" style="margin-top:8px">${planDetailRows}</div>
+    </details>
+    <h3>主管檢核結果</h3>
+    ${checkHtml}
+    <h3>學習成效回饋</h3>
+    ${reviewHtml}
+    <h3>主管最終回饋</h3>
+    ${feedbackHtml}`;
+}
+
+function bindCheckinForm(year) {
+  const form = document.getElementById('checkinForm');
+  if (!form) return;
+  const p1 = document.getElementById('ciP1'), p1v = document.getElementById('ciP1Val');
+  const p2 = document.getElementById('ciP2'), p2v = document.getElementById('ciP2Val');
+  if (p1 && p1v) p1.addEventListener('input', () => { p1v.textContent = p1.value + '%'; });
+  if (p2 && p2v) p2.addEventListener('input', () => { p2v.textContent = p2.value + '%'; });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const note = document.getElementById('ciNote').value.trim();
+    const msg = document.getElementById('ciMsg');
+    const btn = document.getElementById('btnSaveCheckin');
+    if (!note) { msg.className = 'msg err'; msg.textContent = '請填寫本次執行紀錄或卡點說明。'; return; }
+    btn.disabled = true; btn.textContent = '儲存中⋯';
+    msg.className = 'msg'; msg.textContent = '';
+    try {
+      const res = await apiPost({
+        _action: 'add_checkin',
+        token: progressSession.token,
+        year,
+        progress1: Number(p1.value),
+        progress2: p2 ? Number(p2.value) : '',
+        note,
+      });
+      if (!res.ok) {
+        if (res.authError) { logoutProgress('登入已逾時，請重新驗證。'); return; }
+        msg.className = 'msg err'; msg.textContent = res.error || '儲存失敗';
+        return;
+      }
+      await fetchAndRenderProgress(year);
+    } catch (err) {
+      msg.className = 'msg err'; msg.textContent = err.message || '連線失敗，請稍後再試。';
+    } finally {
+      btn.disabled = false; btn.textContent = '儲存進度更新';
+    }
+  });
+}
+
+function renderManagerTable() {
+  const filterStatus = document.getElementById('mgrStatusSel').value;
+  const list = filterStatus ? mgrRecordsCache.filter(r => r.status === filterStatus) : mgrRecordsCache;
+  const tbody = document.getElementById('mgrTableBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="hint">目前沒有符合條件的紀錄。</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map((rec, idx) => {
+    const g1 = renderGoalSummary(rec.plan, 1);
+    const g2 = renderGoalSummary(rec.plan, 2);
+    const goalsText = [g1, g2].filter(Boolean).join('<br>') || '<span class="hint">尚未設定</span>';
+    const progText = rec.plan
+      ? (g2 ? `目標 1：${rec.latestProgress1}%<br>目標 2：${rec.latestProgress2 == null ? 0 : rec.latestProgress2}%` : `${rec.latestProgress1}%`)
+      : '-';
+    const q = `year=${encodeURIComponent(rec.year)}&emp=${encodeURIComponent(rec.name)}&empno=${encodeURIComponent(rec.empno)}`;
+    return `
+      <tr>
+        <td><b>${esc(rec.name)}</b><br><span class="hint">${esc(rec.empno || '無員編')}</span></td>
+        <td>${statusBadge(rec.status)}</td>
+        <td>${goalsText}</td>
+        <td>${progText}</td>
+        <td><span class="hint">${esc(rec.lastUpdatedAt || '-')}</span></td>
+        <td class="no-print">
+          <div class="inline-actions">
+            <button type="button" class="btn" data-mgr-view="${idx}">檢視明細</button>
+            <a class="btn" href="?f=check&${q}" style="text-decoration:none">檢核表</a>
+            <a class="btn" href="?f=feedback&${q}" style="text-decoration:none">主管回饋</a>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('[data-mgr-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rec = list[Number(btn.dataset.mgrView)];
+      if (!rec) return;
+      const card = document.getElementById('mgrDetailCard');
+      document.getElementById('mgrDetailTitle').textContent = `${rec.name}（${rec.empno || '無員編'}）｜${rec.year} 年度 IDP 明細`;
+      document.getElementById('mgrDetailBody').innerHTML = renderRecordDetailHtml(rec, false);
+      card.hidden = false;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function logoutProgress(notice) {
+  saveSession(null);
+  document.getElementById('staffDashboard').hidden = true;
+  document.getElementById('managerDashboard').hidden = true;
+  document.getElementById('mgrDetailCard').hidden = true;
+  document.getElementById('otpLoginCard').hidden = false;
+  document.getElementById('otpStep2').hidden = true;
+  document.getElementById('otpCode').value = '';
+  const msg = document.getElementById('otpMsg');
+  msg.className = notice ? 'msg err' : 'msg';
+  msg.textContent = notice || '';
+}
+
+async function fetchAndRenderProgress(year) {
+  if (!progressSession || !progressSession.token) { logoutProgress(); return; }
+  const targetYear = year || String(new Date().getFullYear());
+  try {
+    const res = await apiPost({ _action: 'get_progress', token: progressSession.token, year: targetYear });
+    if (!res.ok) {
+      if (res.authError) { logoutProgress(res.error || '登入已逾時，請重新驗證。'); return; }
+      alert(res.error || '讀取進度資料失敗');
+      return;
+    }
+
+    document.getElementById('otpLoginCard').hidden = true;
+    const yearsHtml = (res.years || [targetYear]).map(y => `<option value="${esc(y)}" ${y === res.year ? 'selected' : ''}>${esc(y)} 年度</option>`).join('');
+
+    if (res.role === 'manager') {
+      document.getElementById('staffDashboard').hidden = true;
+      document.getElementById('managerDashboard').hidden = false;
+      document.getElementById('mgrDetailCard').hidden = true;
+      document.getElementById('mgrSub').textContent = `已登入主管：${res.user.name}（${res.year} 年度共 ${res.records.length} 位同仁）`;
+      document.getElementById('mgrYearSel').innerHTML = yearsHtml;
+      mgrRecordsCache = res.records || [];
+
+      const counts = { total: mgrRecordsCache.length, '待主管檢核': 0, '執行中': 0, '待主管回饋': 0, '已完成': 0, '未填寫': 0 };
+      mgrRecordsCache.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+      document.getElementById('mgrKpi').innerHTML = [
+        ['總人數', counts.total],
+        ['待主管檢核', counts['待主管檢核']],
+        ['執行中', counts['執行中']],
+        ['待主管回饋', counts['待主管回饋']],
+        ['已完成', counts['已完成']],
+        ['未填寫', counts['未填寫']],
+      ].map(([lbl, num]) => `<div class="kpi-box"><div class="kpi-num">${num}</div><div class="kpi-lbl">${lbl}</div></div>`).join('');
+
+      renderManagerTable();
+    } else {
+      document.getElementById('managerDashboard').hidden = true;
+      document.getElementById('staffDashboard').hidden = false;
+      document.getElementById('staffHeading').textContent = `${res.user.name} 的 IDP 進度表`;
+      document.getElementById('staffSub').textContent = `員工編號：${res.user.empno} ｜ 目前狀態：${res.record.status}`;
+      document.getElementById('staffYearSel').innerHTML = yearsHtml;
+      document.getElementById('staffContent').innerHTML = renderRecordDetailHtml(res.record, true);
+      bindCheckinForm(res.year);
+    }
+  } catch (err) {
+    logoutProgress(err.message || '無法連線至進度表服務，請確認網路或 Apps Script 部署狀態。');
+  }
+}
+
+if (page === 'progress') {
+  const otpMsg = document.getElementById('otpMsg');
+  const sendOtp = async () => {
+    const identifier = document.getElementById('otpIdentifier').value.trim();
+    if (!identifier) { otpMsg.className = 'msg err'; otpMsg.textContent = '請輸入員工編號或 Email。'; return; }
+    const btn = document.getElementById('btnRequestOtp');
+    btn.disabled = true; btn.textContent = '寄送中⋯';
+    otpMsg.className = 'msg'; otpMsg.textContent = '';
+    try {
+      const res = await apiPost({ _action: 'request_otp', identifier });
+      if (!res.ok) { otpMsg.className = 'msg err'; otpMsg.textContent = res.error || '寄送失敗'; return; }
+      document.getElementById('otpSentHint').textContent = `驗證碼已寄送至 ${res.maskedEmail}（10 分鐘內有效，請至信箱查收）`;
+      document.getElementById('otpStep2').hidden = false;
+      document.getElementById('otpCode').focus();
+    } catch (err) {
+      otpMsg.className = 'msg err'; otpMsg.textContent = err.message || '連線失敗，請稍後再試。';
+    } finally {
+      btn.disabled = false; btn.textContent = '寄送 6 位數登入驗證碼';
+    }
+  };
+
+  document.getElementById('btnRequestOtp').addEventListener('click', sendOtp);
+  document.getElementById('btnResendOtp').addEventListener('click', sendOtp);
+  document.getElementById('btnVerifyOtp').addEventListener('click', async () => {
+    const identifier = document.getElementById('otpIdentifier').value.trim();
+    const code = document.getElementById('otpCode').value.trim();
+    if (!code) { otpMsg.className = 'msg err'; otpMsg.textContent = '請輸入 6 位數驗證碼。'; return; }
+    const btn = document.getElementById('btnVerifyOtp');
+    btn.disabled = true; btn.textContent = '驗證中⋯';
+    otpMsg.className = 'msg'; otpMsg.textContent = '';
+    try {
+      const res = await apiPost({ _action: 'verify_otp', identifier, code });
+      if (!res.ok) { otpMsg.className = 'msg err'; otpMsg.textContent = res.error || '驗證失敗'; return; }
+      saveSession({ token: res.token, user: res.user });
+      await fetchAndRenderProgress(params.get('year') || String(new Date().getFullYear()));
+    } catch (err) {
+      otpMsg.className = 'msg err'; otpMsg.textContent = err.message || '連線失敗，請稍後再試。';
+    } finally {
+      btn.disabled = false; btn.textContent = '驗證並進入進度表';
+    }
+  });
+
+  document.getElementById('staffYearSel').addEventListener('change', e => fetchAndRenderProgress(e.target.value));
+  document.getElementById('btnStaffRefresh').addEventListener('click', () => fetchAndRenderProgress(document.getElementById('staffYearSel').value));
+  document.getElementById('btnStaffLogout').addEventListener('click', () => logoutProgress('已登出。'));
+
+  document.getElementById('mgrYearSel').addEventListener('change', e => fetchAndRenderProgress(e.target.value));
+  document.getElementById('mgrStatusSel').addEventListener('change', renderManagerTable);
+  document.getElementById('btnMgrRefresh').addEventListener('click', () => fetchAndRenderProgress(document.getElementById('mgrYearSel').value));
+  document.getElementById('btnMgrLogout').addEventListener('click', () => logoutProgress('已登出。'));
+  document.getElementById('btnCloseMgrDetail').addEventListener('click', () => { document.getElementById('mgrDetailCard').hidden = true; });
+
+  const existing = loadSession();
+  if (existing && existing.token) {
+    progressSession = existing;
+    fetchAndRenderProgress(params.get('year') || String(new Date().getFullYear()));
+  }
+}
 </script>
 </body>
 </html>
