@@ -73,6 +73,16 @@
     justify-content: space-between;
     gap: 14px;
   }
+  .card-cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    margin-bottom: 12px;
+    display: block;
+  }
   .card-head { display: flex; align-items: center; gap: 14px; }
   .badge-icon {
     width: 54px; height: 54px; border-radius: 16px;
@@ -147,6 +157,7 @@ const GAMES = [
     id: "spot-the-difference",
     name: "找不同大挑戰",
     subtitle: "瞬間記憶與視覺區辨（31 組原創卡圖）",
+    cover: "images/spot.webp",
     color: "#4E9C95",
     code: "找",
     audiences: ["elder", "child", "group"],
@@ -165,6 +176,7 @@ const GAMES = [
     id: "speed-colors-game",
     name: "著色快手 Speed Colors",
     subtitle: "工作記憶與色彩空間對應（20 組色卡）",
+    cover: "images/colors.webp",
     color: "#F08A3C",
     code: "色",
     audiences: ["elder", "child", "group"],
@@ -183,6 +195,7 @@ const GAMES = [
     id: "croc-outfit-game",
     name: "穿搭數一數",
     subtitle: "視覺點數與心算反應（摺耳貓／鱷魚）",
+    cover: "images/outfit.webp",
     color: "#6CBF84",
     code: "數",
     audiences: ["elder", "child", "group"],
@@ -201,6 +214,7 @@ const GAMES = [
     id: "racing-hedgehogs-game",
     name: "刺蝟賽跑",
     subtitle: "策略出牌與心算估分（回合制桌遊）",
+    cover: "images/hedgehogs.webp",
     color: "#F2C14E",
     code: "跑",
     audiences: ["child", "group"],
@@ -254,6 +268,7 @@ function renderGames() {
     const playerUrl = g.base + g.playerPath;
     return `<article class="card">
       <div>
+        <img class="card-cover" src="${g.cover}" alt="${g.name} 封面插畫" loading="lazy">
         <div class="card-head">
           <div class="badge-icon" style="background:${g.color}">${g.code}</div>
           <div>
