@@ -89,7 +89,7 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
 /* 導覽與進度表介面 */
 .top-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .top-nav a{text-decoration:none}
-.top-nav .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.active,.top-nav .btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .dash-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dash-controls select{width:auto;min-width:110px;padding:6px 10px}
@@ -113,9 +113,27 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
 .tl-item{border-left:3px solid var(--accent);background:var(--bg);border-radius:0 6px 6px 0;padding:8px 12px}
 .tl-meta{font-size:.82rem;color:var(--muted);margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap}
 .table-wrap{overflow-x:auto}
+button.kpi-box{font:inherit;color:inherit;cursor:pointer}
+button.kpi-box:hover,button.kpi-box[aria-pressed="true"]{border-color:var(--accent)}
+button.kpi-box[aria-pressed="true"]{background:var(--accent-soft)}
+main:has(#managerDashboard:not([hidden]) #mgrDash:not([hidden])){max-width:1180px}
+.dash-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+.dash-panel{border:1px solid var(--line);border-radius:8px;padding:14px}
+.dash-panel h3{margin:0 0 .2rem}
+.dash-col{display:grid;gap:12px}
+.dash-person{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px solid var(--line)}
+.link-btn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.meter{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:.92rem;min-height:1.7em}
+.meter .prog-track{margin:0;height:10px}
+.meter-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.attn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.attn-names{grid-column:1/-1;font-size:.92rem}
+.attn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0}
+@media (max-width:800px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.dash-person{grid-template-columns:minmax(0,1fr)}}
 .inline-actions{display:flex;gap:6px;flex-wrap:wrap}
 .range-row{display:flex;align-items:center;gap:10px}
-.range-row input[type="range"]{flex:1;padding:0}
+.range-row input[type="range"]{flex:1;padding:0;accent-color:var(--accent)}
 .range-val{min-width:44px;text-align:right;font-weight:700;color:var(--accent)}
 
 @media print{
@@ -123,6 +141,11 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
   main{max-width:none;padding:0}
   .status-bar,.receipt-actions,.no-print,#subtitle{display:none!important}
   section.card{border:1px solid #bbb;box-shadow:none;break-inside:avoid}
+  #managerDashboard section.card{break-inside:auto}
+  #mgrAllCards section.card{break-before:page}
+  .goal-block,.tl-item,.receipt-row{break-inside:avoid}
+  .dash-person,.dash-panel .tl-item,.attn{break-inside:avoid}
+  .prog-track,.prog-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -239,7 +262,14 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
         </div>
       </div>
       <div class="kpi-grid" id="mgrKpi"></div>
-      <div class="table-wrap">
+      <div class="dash-controls no-print" style="margin-bottom:10px">
+        <button type="button" class="btn" data-mgr-tab="dash">儀表板</button>
+        <button type="button" class="btn" data-mgr-tab="list">總表與卡片</button>
+        <button type="button" class="btn" id="btnMgrExpandAll" aria-expanded="false" aria-controls="mgrAllCards">展開全部同仁</button>
+        <button type="button" class="btn" id="btnMgrPrint" hidden>列印／存成 PDF</button>
+      </div>
+      <div id="mgrDash"></div>
+      <div class="table-wrap" id="mgrTableWrap" hidden>
         <table>
           <thead>
             <tr><th>同仁</th><th>狀態</th><th>目標設定</th><th>最新進度</th><th>最後更新</th><th class="no-print">操作</th></tr>
@@ -256,6 +286,8 @@ fieldset.invalid-group,tr.invalid-group,.yn.invalid-group{outline:2px solid var(
       </div>
       <div id="mgrDetailBody"></div>
     </section>
+
+    <div id="mgrAllCards" hidden></div>
   </div>
 </section>
 
@@ -1096,7 +1128,26 @@ function renderGoalSummary(plan, n) {
   return `目標 ${n}：${plan[`目標${n}_職能`]} ${lv} ${lvName}`.trim();
 }
 
-function renderRecordDetailHtml(rec, allowCheckin) {
+// 沒回報過就標「尚未回報」，跟真的填 0% 分開
+function progressLabel(rec, n) {
+  if (!(rec.checkins || []).length || (n === 2 && rec.latestProgress2 == null)) return '尚未回報';
+  return `${n === 1 ? rec.latestProgress1 : rec.latestProgress2}%`;
+}
+
+// 計畫欄位把兩個目標存在同一格，用【目標 n｜…】分段；舊資料沒有標記就回傳 null，不猜
+function goalPart(plan, key, n) {
+  const text = plan[key] || '';
+  if (!plan['目標2_職能']) return n === 1 ? text : '';
+  if (!/^【目標 [12]｜/m.test(text)) return text ? null : '';
+  const seg = text.split(/^(?=【目標 [12]｜)/m).find(t => t.startsWith(`【目標 ${n}｜`));
+  return seg ? seg.replace(/^【[^】]*】\n?/, '').trim() : '';
+}
+const CHECKIN_REF = [['計畫內容', '我的計畫'], ['評估方式', '怎樣算達成'], ['預計完成時間', '預計完成']];
+function refRows(rows) {
+  return rows.filter(([, v]) => v).map(([k, v]) => `<div class="receipt-row"><div class="receipt-k">${esc(k)}</div><div class="receipt-v">${esc(v)}</div></div>`).join('');
+}
+
+function renderRecordDetailHtml(rec, allowCheckin, collapseCheck) {
   const plan = rec.plan;
   const step1Done = Boolean(plan);
   const step2Done = Boolean(rec.check);
@@ -1118,7 +1169,7 @@ function renderRecordDetailHtml(rec, allowCheckin) {
       <div class="step-item ${step3Done ? 'done' : (step2Done ? 'curr' : '')}">
         <div class="step-num">STEP 3</div>
         <div class="step-name">執行與成效回饋</div>
-        <div class="step-sub">${step3Done ? esc(rec.review['填寫日期'] || '已提交回饋') : (step2Done ? `最新進度 ${rec.latestProgress1}%` : '待進行')}</div>
+        <div class="step-sub">${step3Done ? esc(rec.review['填寫日期'] || '已提交回饋') : (step2Done ? `最新進度 ${progressLabel(rec, 1)}` : '待進行')}</div>
       </div>
       <div class="step-item ${step4Done ? 'done' : (step3Done ? 'curr' : '')}">
         <div class="step-num">STEP 4</div>
@@ -1146,30 +1197,31 @@ function renderRecordDetailHtml(rec, allowCheckin) {
       <div class="goal-block">
         <div class="goal-block-head" style="justify-content:space-between">
           <span>${esc(title)}</span>
-          <span>目前進度：${pct}%</span>
+          <span>目前進度：${progressLabel(rec, n)}</span>
         </div>
-        ${ind ? `<p class="hint" style="margin:.2rem 0 .5rem">行為指標：${esc(ind)}</p>` : ''}
+        ${ind && !allowCheckin ? `<p class="hint" style="margin:.2rem 0 .5rem">行為指標：${esc(ind)}</p>` : ''}
         <div class="prog-track" aria-hidden="true"><div class="prog-fill" style="width:${pct}%"></div></div>
       </div>`;
   }).join('');
 
+  const sharedRef = refRows(CHECKIN_REF.map(([k, lbl]) => [lbl, goalPart(plan, k, 1) === null ? plan[k] : '']));
   const checkinFormHtml = allowCheckin ? `
     <div class="goal-block no-print" style="background:var(--bg)">
       <div class="goal-block-head">回報最新執行進度</div>
       <form id="checkinForm">
-        <label for="ciP1">目標 1 目前進度</label>
-        <div class="range-row">
-          <input id="ciP1" type="range" min="0" max="100" step="5" value="${p1}">
-          <span class="range-val" id="ciP1Val">${p1}%</span>
-        </div>
-        ${hasGoal2 ? `
-        <label for="ciP2">目標 2 目前進度</label>
-        <div class="range-row">
-          <input id="ciP2" type="range" min="0" max="100" step="5" value="${p2}">
-          <span class="range-val" id="ciP2Val">${p2}%</span>
-        </div>` : ''}
+        ${sharedRef ? `<div class="goal-ref"><div class="goal-ref-title">當初寫的計畫（兩個目標寫在一起）</div><div class="receipt-dl">${sharedRef}</div></div>` : ''}
+        ${[1, ...(hasGoal2 ? [2] : [])].map(n => `
+        <div class="goal-ref">
+          <div class="goal-ref-title">${esc(renderGoalSummary(plan, n))}</div>
+          <div class="receipt-dl">${refRows([['要做到的行為', plan[`目標${n}_行為指標`]], ...CHECKIN_REF.map(([k, lbl]) => [lbl, goalPart(plan, k, n)])])}</div>
+          <label for="ciP${n}">對照上面的內容，目標 ${n} 目前做到多少？<span class="hint" style="font-weight:400">（上次：${progressLabel(rec, n)}）</span></label>
+          <div class="range-row">
+            <input id="ciP${n}" type="range" min="0" max="100" step="5" value="${n === 1 ? p1 : p2}">
+            <span class="range-val" id="ciP${n}Val">${n === 1 ? p1 : p2}%</span>
+          </div>
+        </div>`).join('')}
         <label class="req" for="ciNote">本次執行紀錄、階段成果或需要協助的卡點</label>
-        <textarea id="ciNote" placeholder="例如：已完成第 1 階段流程盤點，預計下月找資訊室討論工具評估。" required></textarea>
+        <textarea id="ciNote" placeholder="例如：已完成第 1 階段流程盤點，預計下月找資訊室討論工具評估。" aria-required="true" aria-describedby="ciMsg"></textarea>
         <div style="margin-top:8px">
           <button type="submit" class="btn primary" id="btnSaveCheckin">儲存進度更新</button>
         </div>
@@ -1233,11 +1285,12 @@ function renderRecordDetailHtml(rec, allowCheckin) {
     ${checkinFormHtml}
     <h3>進度更新時間軸</h3>
     ${timelineHtml}
-    <details class="guide" style="margin-top:14px"><summary>展開完整 IDP 計畫內容</summary>
+    <details class="guide" style="margin-top:14px"><summary>完整 IDP 計畫內容</summary>
       <div class="receipt-dl" style="margin-top:8px">${planDetailRows}</div>
     </details>
-    <h3>主管檢核結果</h3>
-    ${checkHtml}
+    ${collapseCheck && rec.check
+      ? `<details class="guide check-result" style="margin-top:14px"><summary>主管檢核結果（${esc(rec.check['檢核日期'] || rec.check['送出時間'])}）</summary>${checkHtml}</details>`
+      : `<h3>主管檢核結果</h3>${checkHtml}`}
     <h3>學習成效回饋</h3>
     ${reviewHtml}
     <h3>主管最終回饋</h3>
@@ -1283,9 +1336,163 @@ function bindCheckinForm(year) {
   });
 }
 
+let mgrExpanded = false;
+let mgrTab = 'dash';
+const STALE_DAYS = 30; // 執行中超過這個天數沒回報，列入「需要你留意」
+
+function daysSinceCheckin(rec) {
+  const t = rec.checkins && rec.checkins[0] && Date.parse(String(rec.checkins[0]['送出時間']).replace(' ', 'T'));
+  return t ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : null;
+}
+function agoText(d) { return d === null ? '尚未回報' : d === 0 ? '今天回報' : `${d} 天前回報`; }
+function goalList(rec) {
+  return [1, 2].filter(n => rec.plan && rec.plan[`目標${n}_職能`]).map(n => {
+    const label = progressLabel(rec, n);
+    return { comp: rec.plan[`目標${n}_職能`], level: rec.plan[`目標${n}_級別`], label, pct: label === '尚未回報' ? null : parseFloat(label) };
+  });
+}
+function avg(list) { return list.length ? list.reduce((a, b) => a + b, 0) / list.length : null; }
+function meterHtml(name, pct, label) {
+  return `<div class="meter"><span>${esc(name)}</span><div class="prog-track" aria-hidden="true"><div class="prog-fill" style="width:${pct || 0}%"></div></div><span class="meter-val">${esc(label)}</span></div>`;
+}
+
+function renderKpi() {
+  const cur = document.getElementById('mgrStatusSel').value;
+  const count = st => mgrRecordsCache.filter(r => !st || r.status === st).length;
+  const box = document.getElementById('mgrKpi');
+  box.innerHTML = [['總人數', ''], ...['待主管檢核', '執行中', '待主管回饋', '已完成', '未填寫'].map(s => [s, s])]
+    .map(([lbl, st]) => `<button type="button" class="kpi-box" data-kpi="${st}" aria-pressed="${st === cur}"><div class="kpi-num">${count(st)}</div><div class="kpi-lbl">${lbl}</div></button>`).join('');
+  box.querySelectorAll('[data-kpi]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('mgrStatusSel').value = b.dataset.kpi;
+    renderManagerTable();
+  }));
+}
+
+// 主管自己貼到 LINE 傳，系統不會自動寄
+function remindText(rec, days) {
+  const base = location.origin + location.pathname;
+  if (!rec.plan) return `${rec.name}你好，你今年的 IDP 還沒填。有空的話再上去寫，有問題跟我說。\n${base}`;
+  const lead = days === null ? '你的 IDP 進度還沒回報過。' : `你上次回報 IDP 進度是 ${days} 天前。`;
+  return `${rec.name}你好，${lead}有空的話上去寫一下目前做到哪、有沒有卡住的地方。\n${base}?f=progress`;
+}
+
+function renderDash(list) {
+  const box = document.getElementById('mgrDash');
+  if (mgrTab !== 'dash') { box.innerHTML = ''; return; }
+  if (!list.length) { box.innerHTML = '<p class="hint">目前沒有符合條件的紀錄。</p>'; return; }
+
+  // 沒填、沒回報的排最前面，其次平均進度由低到高
+  const rows = list.map(rec => {
+    const goals = goalList(rec);
+    return { rec, goals, days: daysSinceCheckin(rec), mean: avg(goals.map(g => g.pct).filter(p => p !== null)) };
+  }).sort((a, b) => (a.mean ?? -1) - (b.mean ?? -1));
+  const link = rec => `<button type="button" class="link-btn" data-dash-idx="${list.indexOf(rec)}">${esc(rec.name)}</button>`;
+
+  const people = rows.map(({ rec, goals, days }) => `
+    <div class="dash-person">
+      <div>${link(rec)}<br>${statusBadge(rec.status)}${days !== null ? ` <span class="hint">${agoText(days)}</span>` : ''}</div>
+      <div>${goals.map(g => meterHtml(`${g.comp} ${g.level}`, g.pct, g.label)).join('') || '<span class="hint">還沒有 IDP，沒有目標可以顯示</span>'}</div>
+    </div>`).join('');
+
+  const active = rows.filter(r => r.rec.status === '執行中');
+  const attention = [
+    ['還沒填 IDP', rows.filter(r => r.rec.status === '未填寫'), true],
+    ['等你檢核', rows.filter(r => r.rec.status === '待主管檢核')],
+    ['等你寫回饋', rows.filter(r => r.rec.status === '待主管回饋')],
+    ['執行中，但還沒回報過', active.filter(r => r.days === null), true],
+    [`執行中，超過 ${STALE_DAYS} 天沒回報`, active.filter(r => r.days !== null && r.days > STALE_DAYS), true],
+  ].filter(([, rs]) => rs.length).map(([lbl, rs, remind]) => `
+    <div class="attn"><span>${lbl}</span><b>${rs.length} 人</b><div class="attn-names">${remind
+      ? rs.map(r => `<div class="attn-row">${link(r.rec)}<button type="button" class="btn no-print" data-remind-idx="${list.indexOf(r.rec)}" aria-label="複製給${esc(r.rec.name)}的提醒">複製提醒</button></div>`).join('')
+      : rs.map(r => link(r.rec)).join('、')}</div></div>`).join('');
+
+  const byComp = {};
+  rows.forEach(r => r.goals.forEach(g => (byComp[g.comp] = byComp[g.comp] || []).push(g.pct)));
+  const comps = Object.entries(byComp).map(([name, ps]) => {
+    const done = ps.filter(p => p !== null);
+    return { name, total: ps.length, done: done.length, mean: avg(done) };
+  }).sort((a, b) => (b.mean ?? -1) - (a.mean ?? -1)).map(c => `
+    ${meterHtml(c.name, c.mean, c.mean === null ? '尚未回報' : `${Math.round(c.mean)}%`)}
+    <div class="hint" style="margin:0 0 .5rem">${c.total} 個目標，${c.done} 個有回報</div>`).join('');
+
+  const notes = rows.filter(r => r.days !== null).sort((a, b) => a.days - b.days).map(({ rec, days }) => `
+    <div class="tl-item"><div class="tl-meta">${link(rec)}<span>${agoText(days)}</span></div><div class="receipt-v">${esc(rec.checkins[0]['執行紀錄與卡點'])}</div></div>`).join('');
+
+  box.innerHTML = `
+    <div class="dash-grid">
+      <div class="dash-col">
+        <div class="dash-panel"><h3>每位同仁的目標進度</h3><p class="hint">還沒回報的排最前面，其次由低到高。點姓名看完整內容。</p>${people}</div>
+        <div class="dash-panel"><h3>每人最新一筆執行紀錄與卡點</h3>${notes ? `<div class="timeline">${notes}</div>` : '<p class="hint">還沒有人回報。</p>'}</div>
+      </div>
+      <div class="dash-col">
+        <div class="dash-panel"><h3>需要你留意</h3>${attention || '<p class="hint">目前沒有。</p>'}</div>
+        <div class="dash-panel"><h3>各職能平均進度</h3><p class="hint">只算有回報的目標。</p>${comps || '<p class="hint">還沒有目標。</p>'}</div>
+      </div>
+    </div>`;
+  box.querySelectorAll('[data-remind-idx]').forEach(b => b.addEventListener('click', async () => {
+    const rec = list[Number(b.dataset.remindIdx)];
+    const text = remindText(rec, daysSinceCheckin(rec));
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = '已複製';
+      setTimeout(() => { b.textContent = '複製提醒'; }, 2000);
+    } catch { window.prompt('瀏覽器擋住自動複製，請自己複製這段：', text); }
+  }));
+  box.querySelectorAll('[data-dash-idx]').forEach(b => b.addEventListener('click', () => openMgrDetail(list[Number(b.dataset.dashIdx)])));
+}
+
+function openMgrDetail(rec) {
+  const card = document.getElementById('mgrDetailCard');
+  document.getElementById('mgrDetailTitle').textContent = `${rec.name}（${rec.empno || '無員編'}）｜${rec.year} 年度 IDP 明細`;
+  document.getElementById('mgrDetailBody').innerHTML = renderRecordDetailHtml(rec, false);
+  card.hidden = false;
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setMgrTab(tab) {
+  mgrTab = tab;
+  document.getElementById('mgrDetailCard').hidden = true;
+  renderManagerTable();
+}
+function setMgrExpanded(on) {
+  mgrExpanded = on;
+  const btn = document.getElementById('btnMgrExpandAll');
+  btn.textContent = on ? '收合全部同仁' : '展開全部同仁';
+  btn.setAttribute('aria-expanded', String(on));
+  if (on) document.getElementById('mgrDetailCard').hidden = true;
+  renderManagerTable();
+}
+
+function renderAllCards(list) {
+  const box = document.getElementById('mgrAllCards');
+  const show = mgrExpanded && mgrTab === 'list';
+  box.hidden = !show;
+  box.innerHTML = !show ? '' : list.map(rec => `
+    <section class="card">
+      <div class="dash-head">
+        <h2 style="margin:0">${esc(rec.name)}（${esc(rec.empno || '無員編')}）</h2>
+        <span>${statusBadge(rec.status)} <span class="hint">最後更新：${esc(rec.lastUpdatedAt || '-')}</span></span>
+      </div>
+      ${renderRecordDetailHtml(rec, false, true)}
+    </section>`).join('');
+  box.querySelectorAll('details:not(.check-result)').forEach(d => { d.open = true; });
+}
+
 function renderManagerTable() {
   const filterStatus = document.getElementById('mgrStatusSel').value;
   const list = filterStatus ? mgrRecordsCache.filter(r => r.status === filterStatus) : mgrRecordsCache;
+  const isList = mgrTab === 'list';
+  document.querySelectorAll('[data-mgr-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mgrTab === mgrTab);
+    b.setAttribute('aria-pressed', String(b.dataset.mgrTab === mgrTab));
+  });
+  document.getElementById('mgrDash').hidden = isList;
+  document.getElementById('mgrTableWrap').hidden = !isList;
+  document.getElementById('btnMgrExpandAll').hidden = !isList;
+  document.getElementById('btnMgrPrint').hidden = isList && !mgrExpanded;
+  renderKpi();
+  renderDash(list);
+  renderAllCards(list);
   const tbody = document.getElementById('mgrTableBody');
   if (!list.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="hint">目前沒有符合條件的紀錄。</td></tr>';
@@ -1296,7 +1503,7 @@ function renderManagerTable() {
     const g2 = renderGoalSummary(rec.plan, 2);
     const goalsText = [g1, g2].filter(Boolean).join('<br>') || '<span class="hint">尚未設定</span>';
     const progText = rec.plan
-      ? (g2 ? `目標 1：${rec.latestProgress1}%<br>目標 2：${rec.latestProgress2 == null ? 0 : rec.latestProgress2}%` : `${rec.latestProgress1}%`)
+      ? (g2 ? `目標 1：${progressLabel(rec, 1)}<br>目標 2：${progressLabel(rec, 2)}` : progressLabel(rec, 1))
       : '-';
     const q = `year=${encodeURIComponent(rec.year)}&emp=${encodeURIComponent(rec.name)}&empno=${encodeURIComponent(rec.empno)}`;
     return `
@@ -1320,17 +1527,21 @@ function renderManagerTable() {
     btn.addEventListener('click', () => {
       const rec = list[Number(btn.dataset.mgrView)];
       if (!rec) return;
-      const card = document.getElementById('mgrDetailCard');
-      document.getElementById('mgrDetailTitle').textContent = `${rec.name}（${rec.empno || '無員編'}）｜${rec.year} 年度 IDP 明細`;
-      document.getElementById('mgrDetailBody').innerHTML = renderRecordDetailHtml(rec, false);
-      card.hidden = false;
-      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (mgrExpanded) {
+        document.getElementById('mgrAllCards').children[Number(btn.dataset.mgrView)].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      openMgrDetail(rec);
     });
   });
 }
 
 function logoutProgress(notice) {
   saveSession(null);
+  mgrRecordsCache = [];
+  setMgrExpanded(false);
+  document.getElementById('mgrDetailTitle').textContent = '';
+  document.getElementById('mgrDetailBody').innerHTML = '';
   document.getElementById('staffDashboard').hidden = true;
   document.getElementById('managerDashboard').hidden = true;
   document.getElementById('mgrDetailCard').hidden = true;
@@ -1363,17 +1574,6 @@ async function fetchAndRenderProgress(year) {
       document.getElementById('mgrSub').textContent = `已登入主管：${res.user.name}（${res.year} 年度共 ${res.records.length} 位同仁）`;
       document.getElementById('mgrYearSel').innerHTML = yearsHtml;
       mgrRecordsCache = res.records || [];
-
-      const counts = { total: mgrRecordsCache.length, '待主管檢核': 0, '執行中': 0, '待主管回饋': 0, '已完成': 0, '未填寫': 0 };
-      mgrRecordsCache.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
-      document.getElementById('mgrKpi').innerHTML = [
-        ['總人數', counts.total],
-        ['待主管檢核', counts['待主管檢核']],
-        ['執行中', counts['執行中']],
-        ['待主管回饋', counts['待主管回饋']],
-        ['已完成', counts['已完成']],
-        ['未填寫', counts['未填寫']],
-      ].map(([lbl, num]) => `<div class="kpi-box"><div class="kpi-num">${num}</div><div class="kpi-lbl">${lbl}</div></div>`).join('');
 
       renderManagerTable();
     } else {
@@ -1438,6 +1638,9 @@ if (page === 'progress') {
 
   document.getElementById('mgrYearSel').addEventListener('change', e => fetchAndRenderProgress(e.target.value));
   document.getElementById('mgrStatusSel').addEventListener('change', renderManagerTable);
+  document.getElementById('btnMgrExpandAll').addEventListener('click', () => setMgrExpanded(!mgrExpanded));
+  document.querySelectorAll('[data-mgr-tab]').forEach(b => b.addEventListener('click', () => setMgrTab(b.dataset.mgrTab)));
+  document.getElementById('btnMgrPrint').addEventListener('click', () => window.print());
   document.getElementById('btnMgrRefresh').addEventListener('click', () => fetchAndRenderProgress(document.getElementById('mgrYearSel').value));
   document.getElementById('btnMgrLogout').addEventListener('click', () => logoutProgress('已登出。'));
   document.getElementById('btnCloseMgrDetail').addEventListener('click', () => { document.getElementById('mgrDetailCard').hidden = true; });
