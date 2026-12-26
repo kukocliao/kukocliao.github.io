@@ -152,7 +152,7 @@ main:has(#managerDashboard:not([hidden]) #mgrDash:not([hidden])){max-width:1180p
 <body>
 <main>
 <h1 id="title">共通職能自評與個人發展計畫（IDP）</h1>
-<p class="hint" id="subtitle">自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。</p>
+<p class="hint" id="subtitle">自評用來找發展方向。請依實際做過的事選級別，拿不準就選低一級。</p>
 
 <nav class="top-nav no-print" id="topNav">
   <a class="btn" id="navPlan" href="?f=plan">填寫 IDP 表單</a>
@@ -301,7 +301,7 @@ main:has(#managerDashboard:not([hidden]) #mgrDash:not([hidden])){max-width:1180p
       <li>寫下打算怎麼練、需要什麼幫忙、什麼時候完成、用什麼證明自己做到了。</li>
       <li>送出後畫面會保留留底摘要，請存成 PDF 或複製留存，再找主管談一次。</li>
     </ol>
-    這份計畫由你自己寫，主管負責支援你，跟考績無關。每一欄下面都有「怎麼寫？」可以點開看提醒和範例。若使用共用電腦，填完送出後系統會自動清除草稿。
+    這份計畫由你自己寫，主管負責支援你。每一欄下面都有「怎麼寫？」可以點開看提醒和範例。若使用共用電腦，填完送出後系統會自動清除草稿。
   </div>
   <section class="card">
     <h2>基本資料</h2>
@@ -419,7 +419,7 @@ main:has(#managerDashboard:not([hidden]) #mgrDash:not([hidden])){max-width:1180p
     <details class="guide"><summary>怎麼寫？</summary><ul>
       <li>寫你親眼看到的具體行為或成果，對回目標的行為指標，例如「主導了新排程工具的評估，帶單位同仁試行並整理回饋」。</li>
       <li>沒達成的話，給一兩個具體建議，也寫你接下來能提供什麼支援。</li>
-      <li>請從發展的角度寫，跟考績面談分開看。</li>
+      <li>請從發展的角度寫。</li>
     </ul></details>
     <textarea id="f_fb" name="主管回饋" required></textarea>
   </section>
@@ -445,9 +445,9 @@ main:has(#managerDashboard:not([hidden]) #mgrDash:not([hidden])){max-width:1180p
     <details class="guide"><summary>主管怎麼看、怎麼談？</summary><ul>
       <li>檢視順序：先看方向對不對（關聯性、一致性），再看練不練得到（可行性、充足性），最後看資源、時程和證據。</li>
       <li>同仁選的方向和你想的不一樣（例如他想讓強項更強，你希望補弱項），原則上尊重他的選擇，再引導兼顧。</li>
-      <li>同仁只挑很保守的目標：先問他擔心什麼，再建議往上一級，或同一級多加一點挑戰。不要拿考績逼。</li>
+      <li>同仁只挑很保守的目標：先問他擔心什麼，再建議往上一級，或同一級多加一點挑戰，不要逼他。</li>
       <li>目標太難或時程太趕，不要直接否決，幫他拆成幾個階段。</li>
-      <li>面談把重點放在他的成長和你能給的協助，同時講清楚 IDP 跟考績無關，挑的任務也都在本職工作裡。</li>
+      <li>面談把重點放在他的成長和你能給的協助，挑的任務也都在本職工作裡。</li>
     </ul></details>
     <table><thead><tr><th>檢核維度</th><th>檢核項目</th><th>結果</th></tr></thead><tbody id="checkRows"></tbody></table>
     <h3>回饋與建議</h3>
@@ -636,7 +636,7 @@ document.getElementById('checkRows').innerHTML = CHECKS.map(([d,t],i) => `
 // 一個網址一份表單：/idp/ 自評與 IDP；?f=progress 進度表；?f=check 主管檢核表；?f=review 學習成效回饋；?f=feedback 主管回饋
 const params = new URLSearchParams(location.search);
 const PAGES = {
-  plan:     ['共通職能自評與個人發展計畫（IDP）', '自評只用來找發展方向，不納入考績。請依實際做過的事選級別，拿不準就選低一級。'],
+  plan:     ['共通職能自評與個人發展計畫（IDP）', '自評用來找發展方向。請依實際做過的事選級別，拿不準就選低一級。'],
   progress: ['IDP 個人進度表與主管總覽', '透過 Email 一次性驗證碼登入。同仁僅能檢視與更新自己的進度，主管可檢視全體同仁總覽。'],
   review:   ['IDP 學習成效回饋', '計畫執行一段時間後填寫，回顧這段時間的學習。'],
   feedback: ['IDP 主管回饋', '同仁交出學習成效回饋之後，主管針對同仁的目標達成情況填寫。'],
